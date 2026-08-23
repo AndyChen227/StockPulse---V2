@@ -140,6 +140,7 @@ class NotificationTests(unittest.TestCase):
 
     def test_smoke_tests_are_obvious_and_use_detailed_alert_templates(self) -> None:
         for kind, expected in (
+            ("daily", "Professional readout"),
             ("anomaly", "Evidence"),
             ("failure", "Failed stage: notification smoke test"),
         ):
@@ -156,7 +157,7 @@ class NotificationTests(unittest.TestCase):
                 self.assertTrue(subject.startswith("[TEST]"))
                 self.assertTrue(body.startswith("TEST ONLY"))
                 self.assertIn(expected, body)
-                if kind == "anomaly":
+                if kind in {"daily", "anomaly"}:
                     html = sender.send.call_args.kwargs["html_body"]
                     self.assertIn("TEST ONLY", html)
                 else:

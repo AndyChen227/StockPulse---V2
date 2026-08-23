@@ -71,11 +71,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     action_group.add_argument(
         "--test-notification",
-        choices=("anomaly", "failure"),
+        choices=("daily", "anomaly", "failure"),
         metavar="KIND",
         help=(
             "Send an explicit TEST alert without Apify or database access "
-            "(anomaly or failure)."
+            "(daily, anomaly, or failure)."
         ),
     )
     action_group.add_argument(
