@@ -71,6 +71,8 @@ class NotificationTests(unittest.TestCase):
         self.assertIn("Mildly Bullish", html)
         self.assertIn("View Full Dashboard", html)
         self.assertIn("role=\"presentation\"", html)
+        self.assertIn('width="840"', html)
+        self.assertGreaterEqual(html.count('class="stack-column"'), 6)
         self.assertNotIn("<script", html.lower())
 
     def test_alert_templates_explain_signal_and_failure_stage(self) -> None:
@@ -105,6 +107,8 @@ class NotificationTests(unittest.TestCase):
         self.assertIn("IN PLAIN ENGLISH", anomaly_html)
         self.assertIn("PROFESSIONAL ANALYSIS", anomaly_html)
         self.assertIn("Discussion activity", anomaly_html)
+        self.assertIn('width="840"', anomaly_html)
+        self.assertGreaterEqual(anomaly_html.count('class="stack-column"'), 6)
         self.assertIn("Failed stage: sentiment analysis", failure_body)
         self.assertIn("Error type: RuntimeError", failure_body)
 

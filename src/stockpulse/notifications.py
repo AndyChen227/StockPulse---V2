@@ -437,11 +437,14 @@ def _daily_professional_panel(data: dict[str, Any]) -> str:
         detector = anomaly.detector_version
     return f'''<div style="margin-top:24px;background:#0b2342;border-radius:14px;overflow:hidden;color:#fff">
 <div style="padding:21px 22px;background:#102e53;border-bottom:1px solid #274669"><div style="font-size:11px;color:#56d6ff;font-weight:800;letter-spacing:1.5px">PROFESSIONAL ANALYSIS</div><div style="margin-top:7px;font-size:20px;font-weight:800">How StockPulse produced this reading</div><div style="margin-top:7px;color:#b6c8dc;font-size:13px;line-height:1.55">The result is designed to be explainable, versioned, and reproducible—not a black-box market prediction.</div></div>
-<div style="padding:5px 22px 20px">
-{_method_row("01", "Sentiment methodology", "Each analyzed message is classified as bullish, neutral, or bearish. The daily score aggregates those classifications on a −1.00 to +1.00 scale, where zero represents a balanced mix.", f'Today: {data["score"]:+.2f}')}
-{_method_row("02", "Model confidence", "Average confidence summarizes how certain the language model was about its message-level labels. It is model certainty—not confidence that a stock will rise or fall.", f'Today: {data["confidence"]:.1%}')}
-{_method_row("03", "Historical comparison", "Daily activity and sentiment are compared with a rolling median of prior eligible days. Median baselines reduce the influence of one unusually noisy day.", baseline)}
-{_method_row("04", "Reproducibility", "Detector thresholds and analysis versions are stored with the result so the same data can be replayed and audited later.", f'Run: {data["run_id"]}')}
+<div style="padding:14px 14px 20px">
+<table role="presentation" width="100%" cellspacing="8" cellpadding="0" border="0"><tr>
+<td class="stack-column" width="50%" valign="top">{_method_card("01", "Sentiment methodology", "Each message is classified as bullish, neutral, or bearish. The daily score aggregates those labels on a −1.00 to +1.00 scale.", f'Today: {data["score"]:+.2f}')}</td>
+<td class="stack-column" width="50%" valign="top">{_method_card("02", "Model confidence", "Average confidence measures certainty in message-level labels. It is model certainty—not confidence that a stock will rise or fall.", f'Today: {data["confidence"]:.1%}')}</td>
+</tr><tr>
+<td class="stack-column" width="50%" valign="top">{_method_card("03", "Historical comparison", "Activity and sentiment are compared with a rolling median. Median baselines reduce the influence of one unusually noisy day.", baseline)}</td>
+<td class="stack-column" width="50%" valign="top">{_method_card("04", "Reproducibility", "Detector thresholds and analysis versions are retained so the same result can be replayed and audited later.", f'Run: {data["run_id"]}')}</td>
+</tr></table>
 <div style="margin-top:14px;padding:12px 14px;background:#071a32;border-radius:8px;color:#8fa8c3;font-size:10px;line-height:1.5;word-break:break-word"><b style="color:#bcd0e6">Detector version:</b> {escape(detector)}</div>
 </div></div>'''
 
@@ -458,17 +461,20 @@ def _alert_professional_panel(result: AnomalyResult, run_id: str) -> str:
     )
     return f'''<div style="margin-top:24px;background:#0b2342;border-radius:14px;overflow:hidden;color:#fff">
 <div style="padding:21px 22px;background:#102e53;border-bottom:1px solid #274669"><div style="font-size:11px;color:#56d6ff;font-weight:800;letter-spacing:1.5px">PROFESSIONAL ANALYSIS</div><div style="margin-top:7px;font-size:20px;font-weight:800">Why this qualifies as an anomaly</div><div style="margin-top:7px;color:#b6c8dc;font-size:13px;line-height:1.55">StockPulse compares the latest observation with a robust historical baseline and only alerts when explicit thresholds are crossed.</div></div>
-<div style="padding:5px 22px 20px">
-{_method_row("01", "Baseline construction", "The reference value is the rolling median of prior eligible days. A median is less sensitive than a mean to one unusually active or emotional day.", f'{result.history_days} prior days')}
-{_method_row("02", "Observed deviation", "Today’s activity and sentiment are evaluated separately against their historical reference values, so the evidence remains interpretable.", comparison)}
-{_method_row("03", "Severity assignment", "One crossed threshold produces a medium alert; multiple independent signals produce a high alert. Severity describes statistical unusualness, not investment risk.", severity_reason)}
-{_method_row("04", "Reproducibility", "The analysis version, detector configuration, evidence, and run identifier are retained so this alert can be replayed and audited.", f'Run: {run_id}')}
+<div style="padding:14px 14px 20px">
+<table role="presentation" width="100%" cellspacing="8" cellpadding="0" border="0"><tr>
+<td class="stack-column" width="50%" valign="top">{_method_card("01", "Baseline construction", "The reference is the rolling median of prior eligible days, which is less sensitive than a mean to one unusually active day.", f'{result.history_days} prior days')}</td>
+<td class="stack-column" width="50%" valign="top">{_method_card("02", "Observed deviation", "Today’s activity and sentiment are evaluated separately against their historical references, keeping the evidence interpretable.", comparison)}</td>
+</tr><tr>
+<td class="stack-column" width="50%" valign="top">{_method_card("03", "Severity assignment", "One crossed threshold produces medium severity; multiple independent signals produce high severity. This is not investment risk.", severity_reason)}</td>
+<td class="stack-column" width="50%" valign="top">{_method_card("04", "Reproducibility", "The analysis version, detector configuration, evidence, and run identifier are retained for replay and audit.", f'Run: {run_id}')}</td>
+</tr></table>
 <div style="margin-top:14px;padding:12px 14px;background:#071a32;border-radius:8px;color:#8fa8c3;font-size:10px;line-height:1.5;word-break:break-word"><b style="color:#bcd0e6">Detector version:</b> {escape(result.detector_version)}<br><b style="color:#bcd0e6">Analysis version:</b> {escape(result.analysis_version)}</div>
 </div></div>'''
 
 
-def _method_row(number: str, title: str, explanation: str, value: str) -> str:
-    return f'''<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-bottom:1px solid #274669"><tr><td width="38" valign="top" style="padding:16px 0;color:#56d6ff;font-size:12px;font-weight:800">{number}</td><td valign="top" style="padding:15px 10px 15px 0"><div style="font-size:14px;font-weight:800;color:#f4f8fc">{escape(title)}</div><div style="margin-top:5px;color:#aebfd2;font-size:12px;line-height:1.55">{escape(explanation)}</div></td><td width="125" align="right" valign="top" style="padding:16px 0;color:#dbe8f5;font-size:11px;font-weight:700">{escape(value)}</td></tr></table>'''
+def _method_card(number: str, title: str, explanation: str, value: str) -> str:
+    return f'''<div style="height:100%;padding:16px;background:#102e53;border:1px solid #274669;border-radius:10px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td width="32" valign="top" style="color:#56d6ff;font-size:12px;font-weight:800">{number}</td><td valign="top"><div style="font-size:14px;font-weight:800;color:#f4f8fc">{escape(title)}</div><div style="margin-top:5px;color:#aebfd2;font-size:12px;line-height:1.5">{escape(explanation)}</div><div style="margin-top:10px;color:#dbe8f5;font-size:11px;font-weight:700">{escape(value)}</div></td></tr></table></div>'''
 
 
 def _signal_badges(signals: tuple[str, ...], color: str) -> str:
@@ -480,10 +486,10 @@ def _signal_badges(signals: tuple[str, ...], color: str) -> str:
 
 
 def _shell(preheader: str, content: str) -> str:
-    return f'''<!doctype html><html><body style="margin:0;padding:0;background:#eef2f7;">
+    return f'''<!doctype html><html><head><style>@media only screen and (max-width:680px){{.email-shell{{width:100%!important}}.stack-column{{display:block!important;width:100%!important;padding-left:0!important;padding-right:0!important}}}}</style></head><body style="margin:0;padding:0;background:#eef2f7;">
 <!-- email-preheader --><div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">{escape(preheader)}</div>
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#eef2f7"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="640" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:640px;background:#ffffff;border-radius:18px;overflow:hidden;font-family:Arial,sans-serif;color:#172033;box-shadow:0 12px 36px rgba(7,29,59,.12)">
+<table role="presentation" class="email-shell" width="840" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:840px;background:#ffffff;border-radius:18px;overflow:hidden;font-family:Arial,sans-serif;color:#172033;box-shadow:0 12px 36px rgba(7,29,59,.12)">
 <tr><td style="background:#071d3b;padding:27px 32px;color:#ffffff"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td><span style="font-size:24px;font-weight:800;letter-spacing:.2px">Stock<span style="color:#56d6ff">Pulse</span></span><br><span style="font-size:11px;color:#a9bdd7;letter-spacing:1.8px">INVESTOR SENTIMENT INTELLIGENCE</span></td><td align="right"><span style="display:inline-block;padding:7px 10px;border:1px solid #315071;border-radius:20px;color:#bcd0e6;font-size:10px;font-weight:700">DAILY MONITOR</span></td></tr></table></td></tr>
 {content}</table></td></tr></table></body></html>'''
 
@@ -506,12 +512,16 @@ def _daily_html(**data: Any) -> str:
 <tr><td style="padding:32px"><div style="font-size:12px;color:#64748b;text-transform:uppercase;letter-spacing:1.2px">DAILY BRIEF · {escape(settings.symbol)} · {escape(data["stat_date"])}</div>
 <div style="margin-top:10px;font-size:17px;line-height:1.45;font-weight:700;color:#172033">Today’s investor conversation leaned <span style="color:{data["tone"]}">{escape(data["label"].lower())}</span>. Read this as discussion context—not a price forecast.</div>
 <div style="margin-top:18px;padding:24px;border-radius:14px;background:#f3f8ff;border:1px solid #dce9f8;border-left:6px solid {data["tone"]}"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td><div style="font-size:12px;font-weight:800;color:#64748b;letter-spacing:1px">TODAY'S PULSE</div><div style="font-size:26px;font-weight:800;color:{data["tone"]};margin-top:7px">{escape(data["label"])}</div><div style="color:#526178;margin-top:7px;line-height:1.5">{escape(data["summary"])}</div></td><td width="125" align="right" valign="middle"><div style="font-size:11px;color:#64748b">SENTIMENT SCORE</div><div style="font-size:40px;font-weight:800;color:#172033;margin-top:4px">{data["score"]:+.2f}</div><div style="font-size:10px;color:#94a3b8">−1.00 to +1.00</div></td></tr></table></div>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:20px"><tr><td class="stack-column" width="50%" valign="top" style="padding-right:10px">
+<div style="font-size:11px;font-weight:800;color:#64748b;letter-spacing:1px">SENTIMENT DISTRIBUTION</div>
 <table role="presentation" width="100%" cellspacing="8" cellpadding="0" border="0" style="margin:18px -8px 0">{rows}</table>
 {_distribution_bar(data["bullish"], data["neutral"], data["bearish"], data["analyzed"])}
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td style="padding:10px 0;color:#526178">Messages analyzed</td><td align="right" style="font-weight:700">{data["analyzed"]}</td></tr><tr><td style="padding:10px 0;color:#526178;border-top:1px solid #e5eaf1">Average confidence</td><td align="right" style="font-weight:700;border-top:1px solid #e5eaf1">{data["confidence"]:.1%}</td></tr></table>
+</td><td class="stack-column" width="50%" valign="top" style="padding-left:10px">
 <div style="margin-top:18px;padding:14px 16px;background:#f8fafc;border-radius:9px"><span style="font-size:12px;font-weight:800;color:#172033">PLAIN ENGLISH · </span><span style="font-size:12px;color:#526178;line-height:1.5">{escape(_daily_interpretation(data["label"], data["bullish"], data["neutral"], data["bearish"]))}</span></div>
 <div style="margin-top:18px;padding:18px 20px;background:#f8fafc;border-radius:12px;border:1px solid #e5eaf1"><div style="font-size:12px;font-weight:800;color:#172033;text-transform:uppercase;letter-spacing:1px">What to watch next</div><div style="margin-top:8px;color:#526178;line-height:1.6">{escape(_watch_next(anomaly, data["label"]))}</div></div>
 <div style="margin-top:18px;padding:16px;background:#f8fafc;border:1px solid #e5eaf1;border-radius:10px"><div style="font-size:12px;font-weight:700;color:{status_color};text-transform:uppercase">Anomaly check</div><div style="margin-top:7px;line-height:1.55">{escape(_anomaly_text(anomaly))}</div></div>
+</td></tr></table>
 {_section("Latest collection", f'Collected {counts["messages"]} · New {counts["inserted"]} · Duplicates {counts["duplicates"]} · Successfully analyzed {counts["analyzed"]}')}
 {_daily_professional_panel(data)}
 {cta}</td></tr>{_footer(f'Run ID: {data["run_id"]}', "StockPulse monitors discussion patterns. It does not predict prices or provide investment advice.")}'''
@@ -526,12 +536,15 @@ def _alert_html(settings: Settings, run_id: str, result: AnomalyResult) -> str:
     content = f'''
 <tr><td style="background:{accent};padding:15px 32px;color:#fff"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td style="font-size:13px;font-weight:800;letter-spacing:1.2px">⚠ {result.severity.upper()} SEVERITY</td><td align="right" style="font-size:11px;font-weight:700">{len(result.signals)} INDEPENDENT SIGNALS</td></tr></table></td></tr>
 <tr><td style="padding:32px"><div style="font-size:12px;color:#64748b;text-transform:uppercase;letter-spacing:1.2px">ANOMALY BRIEF · {escape(settings.symbol)} · {escape(result.stat_date)}</div><div style="font-size:30px;line-height:1.2;font-weight:800;color:#991b1b;margin-top:14px">Something changed in the conversation.</div><div style="font-size:18px;line-height:1.5;font-weight:700;color:#172033;margin-top:8px">StockPulse detected a significant {direction.lower()} shift compared with the stock’s recent discussion pattern.</div>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:20px"><tr><td class="stack-column" width="54%" valign="top" style="padding-right:10px">
 <div style="margin-top:16px;padding:17px 19px;background:#fff7ed;border-left:5px solid {accent};border-radius:10px"><div style="font-size:11px;color:{accent};font-weight:800;letter-spacing:1px">IN PLAIN ENGLISH</div><div style="margin-top:7px;color:#523126;line-height:1.6;font-weight:600">{escape(_plain_alert_takeaway(result))}</div></div>
 {_signal_badges(result.signals, accent)}
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:20px;border:1px solid #fecaca;border-radius:10px"><tr style="background:#fff1f2"><td style="padding:12px;font-size:12px;font-weight:700">SIGNAL</td><td align="right" style="padding:12px;font-size:12px;font-weight:700">TODAY</td><td align="right" style="padding:12px;font-size:12px;font-weight:700">BASELINE</td><td align="right" style="padding:12px;font-size:12px;font-weight:700">CHANGE</td></tr>{_alert_row("Sentiment", f'{result.current_sentiment:+.2f}', _signed(result.baseline_sentiment), _signed(result.sentiment_shift), accent)}{_alert_row("Discussion activity", str(result.current_messages), _number(result.baseline_messages), _number(result.volume_ratio, suffix="×"), accent)}</table>
 {_section("Why the system flagged this", result.explanation)}
+</td><td class="stack-column" width="46%" valign="top" style="padding-left:10px">
 <div style="margin-top:20px;padding:20px;background:#f8fafc;border:1px solid #e5eaf1;border-radius:12px"><div style="font-size:15px;font-weight:800;color:#172033">How a careful reader should use this</div><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:10px"><tr><td width="28" valign="top" style="color:{accent};font-weight:800;padding:6px 0">1</td><td style="padding:6px 0;color:#526178;line-height:1.5">Open the underlying messages and verify the source context.</td></tr><tr><td width="28" valign="top" style="color:{accent};font-weight:800;padding:6px 0">2</td><td style="padding:6px 0;color:#526178;line-height:1.5">Look for independent discussions supporting the same explanation.</td></tr><tr><td width="28" valign="top" style="color:{accent};font-weight:800;padding:6px 0">3</td><td style="padding:6px 0;color:#526178;line-height:1.5">Treat this as a research lead—not an automatic buy or sell signal.</td></tr></table></div>
 <div style="margin-top:18px;padding:17px 19px;background:#fff7ed;border-left:4px solid {accent};border-radius:8px"><b>Current sentiment:</b> {_sentiment_view(result.current_sentiment)[0]} ({result.current_sentiment:+.2f}). <span style="color:#7c4a33">The score summarizes discussion tone on a −1.00 to +1.00 scale.</span></div>
+</td></tr></table>
 {_alert_professional_panel(result, run_id)}
 {_cta(settings.dashboard_url, "Investigate in Dashboard →", accent)}</td></tr>{_footer(f'Signals: {signal_names or "None"} · History: {result.history_days} days · Run ID: {run_id}', "StockPulse anomaly alerts describe discussion changes, not investment advice.")}'''
     return _shell(f'{result.severity.title()} {direction.lower()} shift detected in {settings.symbol}', content)
