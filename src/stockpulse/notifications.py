@@ -65,13 +65,47 @@ def send_notification_smoke_test(
 ) -> None:
     """Send an obvious test alert without Apify, database access, or deduplication."""
 
-    if kind not in {"anomaly", "failure"}:
-        raise ValueError("Notification test kind must be 'anomaly' or 'failure'.")
+    if kind not in {"daily", "anomaly", "failure"}:
+        raise ValueError(
+            "Notification test kind must be 'daily', 'anomaly', or 'failure'."
+        )
     if not settings.has_email_config:
         raise ValueError("Email delivery is not fully configured.")
 
     run_id = "notification-smoke-test"
-    if kind == "anomaly":
+    if kind == "daily":
+        history = [
+            {
+                "stat_date": f"2026-08-{day:02d}",
+                "analysis_version": "notification-test",
+                "analyzed_count": 10,
+                "sentiment_score": 0.2,
+            }
+            for day in range(15, 22)
+        ]
+        metric = {
+            "stat_date": "2026-08-22",
+            "analysis_version": "notification-test",
+            "analyzed_count": 10,
+            "bullish_count": 4,
+            "neutral_count": 5,
+            "bearish_count": 1,
+            "average_confidence": 0.759,
+            "sentiment_score": 0.3,
+        }
+        subject, body, html_body = daily_summary_email(
+            settings=settings,
+            run_id=run_id,
+            run_counts={
+                "messages": 5,
+                "inserted": 5,
+                "duplicates": 0,
+                "analyzed": 5,
+            },
+            metric=metric,
+            anomaly=evaluate_anomaly([*history, metric]),
+        )
+    elif kind == "anomaly":
         metrics = [
             {
                 "stat_date": f"2026-08-{day:02d}",
