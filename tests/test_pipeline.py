@@ -15,6 +15,7 @@ from stockpulse.collector.apify_client import CollectionBatch  # noqa: E402
 from stockpulse.config import Settings  # noqa: E402
 from stockpulse.pipeline import (  # noqa: E402
     PipelineAlreadyRunningError,
+    _anomaly_notification_key,
     run_daily_pipeline,
 )
 from stockpulse.sentiment import (  # noqa: E402
@@ -25,6 +26,22 @@ from stockpulse.storage import PendingMessage, RunResult, TopicCandidate  # noqa
 
 
 class DailyPipelineTests(unittest.TestCase):
+    def test_anomaly_notification_key_changes_only_with_material_state(self) -> None:
+        base = SimpleNamespace(
+            fingerprint="daily-fingerprint", stat_date="2026-08-20",
+            status="anomaly", severity="medium", signals=("bearish_shift",),
+            current_messages=5, current_sentiment=-0.4, sentiment_shift=-0.4,
+            shifted_topic=None, topic_share_shift=None,
+        )
+        identical = SimpleNamespace(**vars(base))
+        updated = SimpleNamespace(**{**vars(base), "current_messages": 10})
+        self.assertEqual(
+            _anomaly_notification_key(base), _anomaly_notification_key(identical)
+        )
+        self.assertNotEqual(
+            _anomaly_notification_key(base), _anomaly_notification_key(updated)
+        )
+
     def test_pipeline_materializes_every_stage_and_records_one_run(self) -> None:
         repository = MagicMock()
         repository.pipeline_guard.return_value = nullcontext(True)

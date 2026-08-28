@@ -11,6 +11,7 @@ from typing import Any, Protocol
 
 from stockpulse.anomaly import AnomalyResult, evaluate_anomaly
 from stockpulse.config import Settings
+from stockpulse.sample_context import sample_adequacy
 
 
 class EmailSender(Protocol):
@@ -176,6 +177,7 @@ def daily_summary_email(
     score = float(metric["sentiment_score"])
     label, tone, summary = _sentiment_view(score)
     analyzed = int(metric["analyzed_count"])
+    adequacy = sample_adequacy(analyzed)
     bullish = int(metric["bullish_count"])
     neutral = int(metric["neutral_count"])
     bearish = int(metric["bearish_count"])
@@ -187,7 +189,8 @@ def daily_summary_email(
         f"Sentiment score: {score:+.2f}",
         f"Bullish / Neutral / Bearish: {_percent(bullish, analyzed)} / "
         f"{_percent(neutral, analyzed)} / {_percent(bearish, analyzed)}",
-        f"Messages analyzed: {analyzed}",
+        f"Bounded sample analyzed: {analyzed}",
+        f"Sample status: {adequacy['label']}",
         f"Average confidence: {float(metric['average_confidence']):.1%}",
         "",
         "What this means",
@@ -202,13 +205,15 @@ def daily_summary_email(
         "",
         "Latest collection",
         (
-            "Collected / new / duplicates / successfully analyzed: "
+            "Sampled / new / duplicates / successfully analyzed: "
             f"{run_counts['messages']} / {run_counts['inserted']} / "
             f"{run_counts['duplicates']} / {run_counts['analyzed']}"
         ),
         "",
         "Professional readout",
-        "Sentiment methodology: each message is classified as bullish, neutral, "
+        "Sample boundary: counts describe the deliberately bounded StockPulse sample, "
+        "not total Stocktwits discussion activity.",
+        "Sentiment methodology: each sampled message is classified as bullish, neutral, "
         "or bearish; the daily score aggregates those classifications on a -1.00 "
         "to +1.00 scale.",
         "Model confidence: the average classification probability across analyzed "
@@ -255,9 +260,9 @@ def anomaly_alert_email(
         "In plain English: " + _plain_alert_takeaway(result),
         "",
         "Evidence",
-        f"- Current messages: {result.current_messages}",
-        f"- Baseline messages: {_number(result.baseline_messages)}",
-        f"- Volume ratio: {_number(result.volume_ratio, suffix='x')}",
+        f"- Current sampled messages: {result.current_messages}",
+        f"- Baseline sampled messages: {_number(result.baseline_messages)}",
+        f"- Sample-count ratio: {_number(result.volume_ratio, suffix='x')}",
         f"- Current sentiment: {result.current_sentiment:+.2f}",
         f"- Baseline sentiment: {_signed(result.baseline_sentiment)}",
         f"- Sentiment shift: {_signed(result.sentiment_shift)}",
@@ -394,8 +399,8 @@ def _plain_alert_takeaway(result: AnomalyResult) -> str:
     pieces = []
     if "volume_spike" in result.signals:
         pieces.append(
-            f"people are discussing the stock about {_number(result.volume_ratio, suffix='x')} "
-            "as much as on a typical recent day"
+            f"the bounded sample contains about {_number(result.volume_ratio, suffix='x')} "
+            "as many messages as on a typical recent day"
         )
     if "bullish_shift" in result.signals or "bearish_shift" in result.signals:
         pieces.append(
@@ -516,13 +521,13 @@ def _daily_html(**data: Any) -> str:
 <div style="font-size:11px;font-weight:800;color:#64748b;letter-spacing:1px">SENTIMENT DISTRIBUTION</div>
 <table role="presentation" width="100%" cellspacing="8" cellpadding="0" border="0" style="margin:18px -8px 0">{rows}</table>
 {_distribution_bar(data["bullish"], data["neutral"], data["bearish"], data["analyzed"])}
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td style="padding:10px 0;color:#526178">Messages analyzed</td><td align="right" style="font-weight:700">{data["analyzed"]}</td></tr><tr><td style="padding:10px 0;color:#526178;border-top:1px solid #e5eaf1">Average confidence</td><td align="right" style="font-weight:700;border-top:1px solid #e5eaf1">{data["confidence"]:.1%}</td></tr></table>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td style="padding:10px 0;color:#526178">Bounded sample analyzed</td><td align="right" style="font-weight:700">{data["analyzed"]}</td></tr><tr><td style="padding:10px 0;color:#526178;border-top:1px solid #e5eaf1">Sample status</td><td align="right" style="font-weight:700;border-top:1px solid #e5eaf1">{escape(sample_adequacy(data["analyzed"])["label"])}</td></tr><tr><td style="padding:10px 0;color:#526178;border-top:1px solid #e5eaf1">Average confidence</td><td align="right" style="font-weight:700;border-top:1px solid #e5eaf1">{data["confidence"]:.1%}</td></tr></table>
 </td><td class="stack-column" width="50%" valign="top" style="padding-left:10px">
 <div style="margin-top:18px;padding:14px 16px;background:#f8fafc;border-radius:9px"><span style="font-size:12px;font-weight:800;color:#172033">PLAIN ENGLISH · </span><span style="font-size:12px;color:#526178;line-height:1.5">{escape(_daily_interpretation(data["label"], data["bullish"], data["neutral"], data["bearish"]))}</span></div>
 <div style="margin-top:18px;padding:18px 20px;background:#f8fafc;border-radius:12px;border:1px solid #e5eaf1"><div style="font-size:12px;font-weight:800;color:#172033;text-transform:uppercase;letter-spacing:1px">What to watch next</div><div style="margin-top:8px;color:#526178;line-height:1.6">{escape(_watch_next(anomaly, data["label"]))}</div></div>
 <div style="margin-top:18px;padding:16px;background:#f8fafc;border:1px solid #e5eaf1;border-radius:10px"><div style="font-size:12px;font-weight:700;color:{status_color};text-transform:uppercase">Anomaly check</div><div style="margin-top:7px;line-height:1.55">{escape(_anomaly_text(anomaly))}</div></div>
 </td></tr></table>
-{_section("Latest collection", f'Collected {counts["messages"]} · New {counts["inserted"]} · Duplicates {counts["duplicates"]} · Successfully analyzed {counts["analyzed"]}')}
+{_section("Latest collection", f'Sampled {counts["messages"]} · New {counts["inserted"]} · Duplicates {counts["duplicates"]} · Successfully analyzed {counts["analyzed"]}')}
 {_daily_professional_panel(data)}
 {cta}</td></tr>{_footer(f'Run ID: {data["run_id"]}', "StockPulse monitors discussion patterns. It does not predict prices or provide investment advice.")}'''
     return _shell(f'{settings.symbol} sentiment is {data["label"].lower()}', content)
@@ -539,7 +544,7 @@ def _alert_html(settings: Settings, run_id: str, result: AnomalyResult) -> str:
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:20px"><tr><td class="stack-column" width="54%" valign="top" style="padding-right:10px">
 <div style="margin-top:16px;padding:17px 19px;background:#fff7ed;border-left:5px solid {accent};border-radius:10px"><div style="font-size:11px;color:{accent};font-weight:800;letter-spacing:1px">IN PLAIN ENGLISH</div><div style="margin-top:7px;color:#523126;line-height:1.6;font-weight:600">{escape(_plain_alert_takeaway(result))}</div></div>
 {_signal_badges(result.signals, accent)}
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:20px;border:1px solid #fecaca;border-radius:10px"><tr style="background:#fff1f2"><td style="padding:12px;font-size:12px;font-weight:700">SIGNAL</td><td align="right" style="padding:12px;font-size:12px;font-weight:700">TODAY</td><td align="right" style="padding:12px;font-size:12px;font-weight:700">BASELINE</td><td align="right" style="padding:12px;font-size:12px;font-weight:700">CHANGE</td></tr>{_alert_row("Sentiment", f'{result.current_sentiment:+.2f}', _signed(result.baseline_sentiment), _signed(result.sentiment_shift), accent)}{_alert_row("Discussion activity", str(result.current_messages), _number(result.baseline_messages), _number(result.volume_ratio, suffix="×"), accent)}</table>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:20px;border:1px solid #fecaca;border-radius:10px"><tr style="background:#fff1f2"><td style="padding:12px;font-size:12px;font-weight:700">SIGNAL</td><td align="right" style="padding:12px;font-size:12px;font-weight:700">TODAY</td><td align="right" style="padding:12px;font-size:12px;font-weight:700">BASELINE</td><td align="right" style="padding:12px;font-size:12px;font-weight:700">CHANGE</td></tr>{_alert_row("Sentiment", f'{result.current_sentiment:+.2f}', _signed(result.baseline_sentiment), _signed(result.sentiment_shift), accent)}{_alert_row("Bounded sample count", str(result.current_messages), _number(result.baseline_messages), _number(result.volume_ratio, suffix="×"), accent)}</table>
 {_section("Why the system flagged this", result.explanation)}
 </td><td class="stack-column" width="46%" valign="top" style="padding-left:10px">
 <div style="margin-top:20px;padding:20px;background:#f8fafc;border:1px solid #e5eaf1;border-radius:12px"><div style="font-size:15px;font-weight:800;color:#172033">How a careful reader should use this</div><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:10px"><tr><td width="28" valign="top" style="color:{accent};font-weight:800;padding:6px 0">1</td><td style="padding:6px 0;color:#526178;line-height:1.5">Open the underlying messages and verify the source context.</td></tr><tr><td width="28" valign="top" style="color:{accent};font-weight:800;padding:6px 0">2</td><td style="padding:6px 0;color:#526178;line-height:1.5">Look for independent discussions supporting the same explanation.</td></tr><tr><td width="28" valign="top" style="color:{accent};font-weight:800;padding:6px 0">3</td><td style="padding:6px 0;color:#526178;line-height:1.5">Treat this as a research lead—not an automatic buy or sell signal.</td></tr></table></div>

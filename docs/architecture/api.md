@@ -6,6 +6,13 @@
 
 # English
 
+## Bounded-sample metadata
+
+Daily sentiment metrics include `sample_adequacy` with a stable `key`, a
+reader-facing `label`, and `analyzed_count`. Run records include a derived
+`collection_session` (`morning` or `evening`) based on the approved Eastern-time
+schedule. These additive fields do not change stored history or start a collection.
+
 > Status: first-release read contract complete; guarded browser collection remains locked
 
 ## Purpose and safety boundary
@@ -124,6 +131,13 @@ idempotency remain explicit requirements before the action can be unlocked.
 ---
 
 # 简体中文
+
+## 有界样本元数据
+
+每日情绪指标包含 `sample_adequacy`，其中提供稳定的 `key`、面向用户的
+`label` 和 `analyzed_count`。运行记录包含根据已批准的美东时间计划推导出的
+`collection_session`（`morning` 或 `evening`）。这些新增字段不会改变已有历史，
+也不会启动新的采集。
 
 > 状态：首个版本的只读契约已完成；受保护的浏览器采集仍保持锁定
 

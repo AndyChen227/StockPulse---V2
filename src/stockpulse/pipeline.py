@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from hashlib import sha256
 from pathlib import Path
 from typing import Any, Callable
 from zoneinfo import ZoneInfo
@@ -192,7 +193,7 @@ def _run_daily_pipeline_unlocked(
                 _deliver_once(
                     repository,
                     sender,
-                    dedupe_key=f"anomaly:{anomaly_result.fingerprint}",
+                    dedupe_key=_anomaly_notification_key(anomaly_result),
                     kind="anomaly",
                     run_id=run_id,
                     subject=subject,
@@ -268,6 +269,26 @@ def _run_counts(
         "duplicates": duplicates,
         "analyzed": analyzed,
     }
+
+
+def _anomaly_notification_key(result: Any) -> str:
+    """Deduplicate identical alerts while allowing a material same-day update."""
+
+    semantic_state = "|".join(
+        (
+            result.fingerprint,
+            result.status,
+            result.severity,
+            ",".join(result.signals),
+            str(result.current_messages),
+            str(result.current_sentiment),
+            str(result.sentiment_shift),
+            str(result.shifted_topic),
+            str(result.topic_share_shift),
+        )
+    )
+    digest = sha256(semantic_state.encode("utf-8")).hexdigest()[:20]
+    return f"anomaly:{result.stat_date}:{digest}"
 
 
 def _deliver_once(

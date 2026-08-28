@@ -22,6 +22,7 @@ from stockpulse.config import load_settings, validate_runtime_settings
 from stockpulse.postgres import apply_postgres_migrations, create_postgres_pool
 from stockpulse.postgres_repository import PostgresRepository
 from stockpulse.repository import SQLiteRepository, StockPulseRepository
+from stockpulse.sample_context import enrich_metric, enrich_run
 from stockpulse.sentiment import build_analysis_version
 from stockpulse.storage import RunResult
 from stockpulse.topics import TOPIC_ANALYSIS_VERSION
@@ -234,9 +235,9 @@ def create_app(
         topics = storage.get_topic_summary(topic_version=TOPIC_ANALYSIS_VERSION)
         return {
             "symbol": settings.symbol,
-            "latest_metric": metrics[-1] if metrics else None,
+            "latest_metric": enrich_metric(metrics[-1]) if metrics else None,
             "latest_anomaly": anomalies[0] if anomalies else None,
-            "latest_run": runs[0] if runs else None,
+            "latest_run": enrich_run(runs[0]) if runs else None,
             "top_topics": topics[:5],
             "versions": {
                 "analysis": current_analysis_version,
@@ -254,7 +255,10 @@ def create_app(
         rows = storage.get_ai_daily_stats(
             analysis_version=current_analysis_version
         )
-        filtered = _filter_dates(rows, start_date=start_date, end_date=end_date)
+        filtered = [
+            enrich_metric(row)
+            for row in _filter_dates(rows, start_date=start_date, end_date=end_date)
+        ]
         return _collection_response(filtered, start_date, end_date)
 
     @app.get("/api/v1/topics", response_model=CollectionResponse)
@@ -365,7 +369,7 @@ def create_app(
             end_date=end_date.isoformat() if end_date else None,
         )
         return {
-            "data": rows,
+            "data": [enrich_run(row) for row in rows],
             "meta": {
                 "count": len(rows),
                 "limit": limit,
@@ -383,7 +387,7 @@ def create_app(
         run_record = storage.get_run(run_id)
         if run_record is None:
             raise HTTPException(status_code=404, detail="Run not found")
-        return {"data": run_record}
+        return {"data": enrich_run(run_record)}
 
     return app
 

@@ -134,6 +134,7 @@ function renderOverview(data) {
   animateMetric($("sentiment-score"), score, signed);
   $("sentiment-label").textContent = score > .1 ? "Bullish direction" : score < -.1 ? "Bearish direction" : "Balanced direction";
   animateMetric($("message-volume"), Number(metric.analyzed_count || 0), (value) => number(Math.round(value)));
+  $("sample-status").textContent = metric.sample_adequacy?.label || "Bounded analyzed sample";
   animateMetric($("confidence"), Number(metric.average_confidence || 0), percent);
   $("low-confidence").textContent = `${number(metric.low_confidence_count)} low-confidence`;
   $("bullish-count").textContent = number(metric.bullish_count);
@@ -142,7 +143,15 @@ function renderOverview(data) {
   $("bullish-bar").style.width = `${100 * Number(metric.bullish_count || 0) / total}%`;
   $("neutral-bar").style.width = `${100 * Number(metric.neutral_count || 0) / total}%`;
   $("bearish-bar").style.width = `${100 * Number(metric.bearish_count || 0) / total}%`;
-  $("freshness").textContent = `Latest metric · ${formatDate(metric.stat_date)}`;
+  const session = data.latest_run?.collection_session;
+  const latestCounts = data.latest_run
+    ? `${number(data.latest_run.inserted_count)} new / ${number(data.latest_run.duplicate_count)} duplicate`
+    : null;
+  $("freshness").textContent = [
+    `Latest metric · ${formatDate(metric.stat_date)}`,
+    session ? `${title(session)} session` : null,
+    latestCounts,
+  ].filter(Boolean).join(" · ");
   const anomaly = data.latest_anomaly;
   $("anomaly-status").textContent = anomaly ? title(anomaly.status) : "Not evaluated";
   $("anomaly-summary").textContent = anomaly?.signals?.length ? anomaly.signals.map(title).join(" · ") : "No active signal";
@@ -178,7 +187,7 @@ function renderAnomaly(item) {
   $("anomaly-explanation").textContent = item.explanation;
   $("anomaly-details").innerHTML = [
     ["History", `${number(item.history_days)} days`],
-    ["Volume ratio", item.volume_ratio == null ? "—" : `${Number(item.volume_ratio).toFixed(2)}×`],
+    ["Sample-count ratio", item.volume_ratio == null ? "—" : `${Number(item.volume_ratio).toFixed(2)}×`],
     ["Sentiment shift", item.sentiment_shift == null ? "—" : signed(item.sentiment_shift)],
     ["Topic shift", item.shifted_topic || "—"],
   ].map(([term, value]) => `<div><dt>${term}</dt><dd>${escapeHtml(value)}</dd></div>`).join("");
@@ -247,7 +256,7 @@ function renderRuns(rows) {
     return;
   }
   body.innerHTML = rows.map((row) => `<tr>
-    <td>${formatDateTime(row.started_at)}</td><td>${escapeHtml(title(row.action))}</td>
+    <td>${formatDateTime(row.started_at)}</td><td>${escapeHtml(title(row.action))}${row.collection_session ? `<br><small>${escapeHtml(title(row.collection_session))} ET</small>` : ""}</td>
     <td><span class="badge ${escapeHtml(row.status)}">${escapeHtml(title(row.status))}</span></td>
     <td>${number(row.message_count)}</td><td>${number(row.inserted_count)} / ${number(row.duplicate_count)}</td>
     <td>${duration(row.started_at, row.finished_at)}</td>
@@ -301,7 +310,8 @@ function showChartTooltip(event) {
   const x = event.clientX - rect.left;
   const point = state.chartPoints.reduce((best, candidate) => Math.abs(candidate.x - x) < Math.abs(best.x - x) ? candidate : best);
   const tooltip = $("chart-tooltip");
-  tooltip.innerHTML = `<strong>${escapeHtml(formatDate(point.row.stat_date))}</strong>Sentiment ${escapeHtml(signed(point.row.sentiment_score))}<br>${escapeHtml(number(point.row.analyzed_count))} messages`;
+  const adequacy = point.row.sample_adequacy?.label || "Bounded sample";
+  tooltip.innerHTML = `<strong>${escapeHtml(formatDate(point.row.stat_date))}</strong>Sentiment ${escapeHtml(signed(point.row.sentiment_score))}<br>${escapeHtml(number(point.row.analyzed_count))} sampled · ${escapeHtml(adequacy)}`;
   tooltip.style.left = `${point.x}px`;
   tooltip.style.top = `${point.y + 64}px`;
   tooltip.hidden = false;

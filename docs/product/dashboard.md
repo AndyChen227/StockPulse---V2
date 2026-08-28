@@ -6,6 +6,18 @@
 
 # English
 
+## Bounded-sample interpretation
+
+Dashboard counts describe the deliberately bounded StockPulse sample, not total
+Stocktwits discussion activity. Daily metrics expose one of four explicit states:
+`No data` (0), `Insufficient sample` (1-4), `Limited sample` (5-9), or
+`Full daily bounded sample` (10 or more). Run history derives the approved
+`Morning` or `Evening` collection session in `America/New_York` from the durable
+run timestamp; no additional collection is required.
+
+Anomaly notifications suppress identical results but use a digest of the material
+signal state, allowing a changed evening evaluation to follow a morning alert.
+
 The initial StockPulse Dashboard is a responsive, read-only interface served by
 the existing FastAPI application at `/`. It uses the versioned `/api/v1` read
 contract and does not require a separate frontend server or external browser
@@ -71,6 +83,18 @@ invented sample data. Collection is still a separate, explicit command.
 ---
 
 # 简体中文
+
+## 有界样本的解释方式
+
+Dashboard 中的数量表示 StockPulse 有意限制规模的采集样本，并不代表
+Stocktwits 的全部讨论量。每日指标明确显示四种状态：`No data`（0 条）、
+`Insufficient sample`（1–4 条）、`Limited sample`（5–9 条），以及
+`Full daily bounded sample`（10 条或以上）。运行历史根据持久化的运行时间，
+按照 `America/New_York` 时区推导 `Morning` 或 `Evening` 采集时段，
+不需要增加任何采集调用。
+
+异常通知会抑制内容完全相同的结果，但会根据实际信号状态生成摘要；因此，
+如果晚间评估相较上午发生实质变化，系统仍可发送更新提醒。
 
 StockPulse 初始 Dashboard 是由现有 FastAPI 应用在 `/` 直接提供的响应式只读
 界面。它使用版本化 `/api/v1` 读取契约，不需要独立前端服务器或外部浏览器资源。

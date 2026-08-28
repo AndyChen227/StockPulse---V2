@@ -92,6 +92,7 @@ class ApiTests(unittest.TestCase):
         body = response.json()
         self.assertEqual(body["symbol"], "TSLA")
         self.assertEqual(body["latest_metric"]["stat_date"], "2026-08-06")
+        self.assertEqual(body["latest_metric"]["sample_adequacy"]["key"], "full_daily_bounded")
         self.assertEqual(body["top_topics"][0]["topic"], "Robotaxi")
         self.assertEqual(body["versions"]["analysis"], "analysis-test-v1")
 
@@ -158,6 +159,17 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(missing.status_code, 404)
         self.assertEqual(missing.json()["error"]["code"], "not_found")
         self.assertEqual(missing.json()["error"]["message"], "Run not found")
+
+    def test_run_history_derives_eastern_collection_session(self) -> None:
+        self.repository.get_run_history.return_value = [{
+            "run_id": "run-morning", "action": "pipeline", "status": "succeeded",
+            "started_at": "2026-08-20T13:15:00+00:00",
+        }]
+
+        response = self.client.get("/api/v1/runs")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["data"][0]["collection_session"], "morning")
 
     def test_run_detail_returns_complete_record(self) -> None:
         self.repository.get_run.return_value = {
