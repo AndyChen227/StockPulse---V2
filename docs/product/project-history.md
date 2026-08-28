@@ -2,11 +2,11 @@
 
 [English](#english) · [简体中文](#简体中文)
 
-> Snapshot: 2026-08-21
+> Snapshot: 2026-08-28
 >
 > Repository: [AndyChen227/StockPulse---V2](https://github.com/AndyChen227/StockPulse---V2)
 >
-> Scope: merged work through pull request #34 plus V1 production acceptance and operational follow-up records
+> Scope: merged work through pull request #34, V1 production acceptance, operational follow-up, and the V1.1 bounded-sample clarity update
 >
 > Cloud state: V1 Dashboard, Pipeline v3, Gmail notifications, both weekday Scheduler triggers, external failure alert, and backup controls live
 
@@ -91,6 +91,7 @@ restore drill is the documented exception: the 2026-08-21 attempt received HTTP
 | [`48bfb15`](https://github.com/AndyChen227/StockPulse---V2/commit/48bfb15) | Production deployment record | Recorded the live Dashboard, deployed Google Cloud foundation, skipped SQLite migration, and remaining Job/Scheduler work |
 | [`762d487`](https://github.com/AndyChen227/StockPulse---V2/commit/762d487) | V1 production acceptance | Recorded Pipeline v3, Gmail and Scheduler validation, compatible Dashboard release, immutable artifacts, backup evidence, and the transient readiness incident |
 | [`e3986e9`](https://github.com/AndyChen227/StockPulse---V2/commit/e3986e9) | Operational follow-up | Recorded the independent Cloud Monitoring failure alert and the explicitly deferred isolated restore drill |
+| [`fde13dc`](https://github.com/AndyChen227/StockPulse---V2/commit/fde13dc4e3a2451d31ebdde6f00710051de95891) | V1.1 bounded-sample clarity | Added honest sample-status labels, Morning/Evening session context, bounded-sample Dashboard and email wording, and material-state anomaly notification deduplication without new collection cost |
 
 ## 4. End-to-end behavior today
 
@@ -119,7 +120,7 @@ Each change is checked across five surfaces:
 5. PostgreSQL integration behavior
 
 After the bilingual-documentation regression check was added, the 2026-08-21
-local baseline ran 145 tests: 137 passed and 8 PostgreSQL integration tests were
+local baseline now runs 151 tests: 143 pass and 8 PostgreSQL integration tests are
 intentionally skipped locally and are executed with PostgreSQL 17 in CI.
 
 ### Cloud path in production
@@ -210,6 +211,27 @@ The browser collection control is visible but locked. Production configuration r
 5. Keep manual Dashboard collection locked until IAP identity propagation,
    CSRF protection, distributed idempotency, and Job dispatch are complete.
 
+## 10. V1.1 signal-clarity record — 2026-08-28
+
+The owner chose not to increase the five-message Apify cap because additional
+collection would consume limited free credits. The first no-cost P0 upgrade
+therefore focused on extracting more trustworthy meaning from existing data:
+
+- Dashboard, charts, emails, and alerts now call message counts a bounded sample
+  rather than implying platform-wide discussion volume.
+- Daily metrics expose four explicit sample states from no data through a full
+  ten-message bounded day.
+- API run records derive Morning/Evening Eastern collection sessions from existing
+  timestamps, requiring no database migration or paid collection.
+- Anomaly notification keys now hash material signal state. Identical results stay
+  suppressed, while a changed evening evaluation can follow a morning alert.
+- English-first bilingual API, Dashboard, product-plan, README, and history records
+  describe the behavior and its cost boundary.
+
+Validation completed with 151 local tests: 143 passed and the 8 PostgreSQL
+integration tests were skipped locally as designed. Commit `fde13dc` is merged to
+`main`; production deployment remains a separate future action.
+
 ---
 
 # 简体中文
@@ -287,6 +309,7 @@ StockPulse 最初是一个小型 TSLA 情绪实验，现在已经发展为正在
 | [`48bfb15`](https://github.com/AndyChen227/StockPulse---V2/commit/48bfb15) | 生产部署记录 | 记录已上线 Dashboard、Google Cloud 基础设施、跳过的 SQLite 迁移和待完成的 Job/Scheduler |
 | [`762d487`](https://github.com/AndyChen227/StockPulse---V2/commit/762d487) | V1 生产验收 | 记录 Pipeline v3、Gmail 与 Scheduler 验证、兼容 Dashboard 版本、不可变制品、备份证据和临时 readiness 事故 |
 | [`e3986e9`](https://github.com/AndyChen227/StockPulse---V2/commit/e3986e9) | 运维收尾 | 记录独立 Cloud Monitoring 失败告警和明确暂缓的独立恢复演练 |
+| [`fde13dc`](https://github.com/AndyChen227/StockPulse---V2/commit/fde13dc4e3a2451d31ebdde6f00710051de95891) | V1.1 有界样本解释 | 在不增加采集费用的前提下，增加真实样本状态、Morning/Evening 时段上下文、有界样本 Dashboard/邮件措辞，以及基于实质状态的异常通知去重 |
 
 ## 4. 当前端到端能力
 
@@ -308,7 +331,7 @@ StockPulse 最初是一个小型 TSLA 情绪实验，现在已经发展为正在
 
 每次变更检查五个方面：Python 3.11、Python 3.12、Dashboard 服务容器、固定模型流水线 Job 容器，以及 PostgreSQL 集成行为。
 
-增加双语文档回归检查后，2026-08-21 的本地基线共运行 145 项测试：137 项通过，
+完成 2026-08-28 的 V1.1 信号解释升级后，本地基线共运行 151 项测试：143 项通过，
 8 项 PostgreSQL 集成测试按设计在本地跳过，并由 CI 使用 PostgreSQL 17 执行。
 
 ### 已投入生产的云端流程
@@ -391,3 +414,17 @@ Cloud SQL 是线上事实来源，Gmail 通知和两个 Scheduler 已验证，�
 3. 扩大人工复核的情绪与话题评估数据。
 4. 决定 Apify 原始快照是否需要云端长期归档。
 5. 在 IAP 身份传递、CSRF、分布式幂等和 Job 调度完成前，继续锁定 Dashboard 手动采集。
+
+## 10. V1.1 信号解释记录 — 2026-08-28
+
+由于提高每次采集的 5 条上限会消耗有限的 Apify 免费额度，所有者决定暂时不扩大采集量。
+首轮零新增费用的 P0 升级因此聚焦于从现有数据中提供更可信的解释：
+
+- Dashboard、图表、邮件和提醒将消息数量明确称为有界样本，不再暗示是平台整体讨论量。
+- 每日指标提供从无数据到完整 10 条有界日样本的四级样本状态。
+- API 运行记录根据现有时间戳推导美东 Morning/Evening 采集时段，无需数据库迁移或付费采集。
+- 异常通知键包含实质信号状态摘要；相同结果继续抑制，晚间评估发生变化时可在上午提醒后发送更新。
+- API、Dashboard、产品计划、README 和项目历史均以英文优先、完整双语方式记录该行为和成本边界。
+
+验证共运行 151 项本地测试：143 项通过，8 项 PostgreSQL 集成测试按设计在本地跳过。
+提交 `fde13dc` 已合并到 `main`；生产部署仍是独立的后续操作。

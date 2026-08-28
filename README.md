@@ -24,6 +24,8 @@
 
 > **Current state — 2026-08-21:** V1 is live in GCP project `stockpulse-production`. The IAP-protected Dashboard, Cloud SQL PostgreSQL 17, Pipeline v3 Cloud Run Job, Gmail notifications, two no-retry weekday Scheduler triggers, external Job-failure alert, and backup controls have been production-validated. Historical SQLite migration was skipped because no local snapshot existed. The isolated Cloud SQL restore drill is explicitly deferred after an HTTP 403 response before instance creation.
 
+> **Source update — 2026-08-28:** The no-cost V1.1 signal-clarity upgrade is merged in commit [`fde13dc`](https://github.com/AndyChen227/StockPulse---V2/commit/fde13dc4e3a2451d31ebdde6f00710051de95891). It labels all counts as bounded samples, exposes four sample-adequacy states, derives Morning/Evening Eastern collection sessions, and allows materially changed same-day anomaly alerts while suppressing identical duplicates. This source update has not yet been deployed to GCP and does not increase Apify usage.
+
 ## What StockPulse does
 
 StockPulse is a cost-aware monitoring product for **Tesla (TSLA) investor discussions on Stocktwits**. It collects a deliberately small data sample through Apify, preserves historical records, applies versioned AI sentiment and topic analysis, and explains unusual changes relative to a historical baseline.
@@ -83,9 +85,9 @@ and cloud operations bounded and auditable.
 
 The Dashboard is served by the FastAPI application and requires no separate frontend server. It includes:
 
-- Overview cards for sentiment score, volume, confidence, anomaly state, and latest run
+- Overview cards for sentiment score, bounded sample size, sample status, confidence, anomaly state, and latest run
 - Bullish, Neutral, and Bearish distribution
-- Date-range sentiment and volume history
+- Date-range sentiment and bounded-sample history
 - Current and historical discussion topics
 - Explainable anomaly detail
 - Searchable, filterable, cursor-paginated source-message explorer
@@ -209,7 +211,7 @@ python -m compileall -q src tests
 ```
 
 The bilingual-documentation audit raised the 2026-08-21 local V1 baseline to
-**145 tests: 137 passed and 8 PostgreSQL integration tests were skipped locally
+**151 tests: 143 passed and 8 PostgreSQL integration tests were skipped locally
 as designed**. GitHub Actions supplies PostgreSQL 17 for those integration cases
 and validates Python 3.11, Python 3.12, the service image, and the AI Job image.
 
@@ -278,6 +280,8 @@ MIT licensed. StockPulse is for engineering and informational research only and 
 
 > **当前状态（2026-08-21）：** V1 已在 GCP 项目 `stockpulse-production` 正式上线。受 IAP 保护的 Dashboard、Cloud SQL PostgreSQL 17、Pipeline v3 Cloud Run Job、Gmail 通知、两个不自动重试的工作日 Scheduler、外部 Job 失败告警和备份控制均已通过生产验证。由于不存在本地 SQLite 快照，历史迁移已跳过。Cloud SQL 独立恢复演练在创建实例前收到 HTTP 403，因此被明确暂缓。
 
+> **源码更新（2026-08-28）：** 零新增费用的 V1.1 信号解释升级已通过提交 [`fde13dc`](https://github.com/AndyChen227/StockPulse---V2/commit/fde13dc4e3a2451d31ebdde6f00710051de95891) 合并。它将所有数量明确标记为有界样本，增加四级样本状态，按美东时间推导 Morning/Evening 采集时段，并在抑制相同重复提醒的同时允许发送同日发生实质变化的异常更新。该源码更新尚未部署到 GCP，也不会增加 Apify 使用量。
+
 ## StockPulse 是什么
 
 StockPulse 是一个注重成本控制的 **Tesla（TSLA）Stocktwits 投资者讨论监测产品**。它通过 Apify 采集规模受控的数据，保留完整历史，执行带版本的 AI 情绪与话题分析，并通过历史基线解释异常变化。
@@ -336,9 +340,9 @@ StockPulse 只提供信息监测，不预测股价、不执行交易，也不构
 
 Dashboard 由 FastAPI 应用直接提供，不需要额外的前端服务器，包含：
 
-- 情绪分数、讨论量、置信度、异常状态和最近一次运行的概览卡片
+- 情绪分数、有界样本量、样本状态、置信度、异常状态和最近一次运行的概览卡片
 - Bullish、Neutral、Bearish 分布
-- 可选日期范围的情绪和讨论量历史
+- 可选日期范围的情绪和有界样本历史
 - 当前与历史讨论话题
 - 可解释的异常详情
 - 支持搜索、筛选和游标分页的原始消息浏览器
@@ -459,7 +463,7 @@ python -m unittest discover -s tests -v
 python -m compileall -q src tests
 ```
 
-完成双语文档审计后，2026-08-21 的本地 V1 基线增加到 **145 项测试：137 项
+完成 2026-08-28 的 V1.1 信号解释升级后，本地基线增加到 **151 项测试：143 项
 通过，8 项 PostgreSQL 集成测试按设计在本地跳过**。GitHub Actions 会为这些
 集成测试提供 PostgreSQL 17，并验证 Python 3.11、Python 3.12、服务镜像和
 AI Job 镜像。

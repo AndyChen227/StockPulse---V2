@@ -2,7 +2,7 @@
 
 [English](#english) · [简体中文](#简体中文)
 
-> Last updated: 2026-08-21
+> Last updated: 2026-08-28
 >
 > Status: V1 operational launch accepted; isolated Cloud SQL restore drill explicitly deferred
 > Product target: a private, cost-controlled Google Cloud Dashboard with complete history
@@ -127,6 +127,24 @@ Priority order after a stable observation period:
 - No schedule creation before an unscheduled Job succeeds.
 - Update README, this plan, project history, and runbook when launch status changes.
 
+## 9. V1.1 no-cost signal-clarity update — 2026-08-28
+
+Commit [`fde13dc`](https://github.com/AndyChen227/StockPulse---V2/commit/fde13dc4e3a2451d31ebdde6f00710051de95891)
+completed the first post-launch P0 upgrade without increasing Apify collection or
+changing cloud resources:
+
+- Replaced ambiguous discussion-volume wording with bounded-sample terminology.
+- Added `No data`, `Insufficient sample`, `Limited sample`, and
+  `Full daily bounded sample` states to the API, Dashboard, and email context.
+- Derived Morning/Evening collection sessions from durable run timestamps in
+  `America/New_York` without a schema migration.
+- Changed anomaly notification deduplication so identical results remain
+  suppressed while a materially changed evening result can follow a morning alert.
+- Added API, session, sample-context, notification, and deduplication tests.
+
+The source change passed 151 local tests, with 8 PostgreSQL integration tests
+skipped locally as designed. It is merged to `main` but is not yet deployed to GCP.
+
 ---
 
 # 简体中文
@@ -242,3 +260,19 @@ V1 运维上线已在“独立恢复演练明确例外”的前提下通过验�
 - 部署文件不允许可变镜像 Tag。
 - 未验证一次无计划 Job 成功前，不创建定时任务。
 - 上线状态变化时，同时更新 README、本计划、项目历程和运行手册。
+
+## 9. V1.1 零新增费用的信号解释升级 — 2026-08-28
+
+提交 [`fde13dc`](https://github.com/AndyChen227/StockPulse---V2/commit/fde13dc4e3a2451d31ebdde6f00710051de95891)
+完成了首轮上线后 P0 升级，没有增加 Apify 采集，也没有改变云端资源：
+
+- 将容易误解的讨论量措辞改为有界样本术语。
+- 在 API、Dashboard 和邮件上下文中增加 `No data`、`Insufficient sample`、
+  `Limited sample` 和 `Full daily bounded sample` 四种状态。
+- 根据持久化运行时间，按 `America/New_York` 推导 Morning/Evening 采集时段，
+  无需数据库迁移。
+- 调整异常通知去重：相同结果继续抑制，但晚间结果发生实质变化时可在上午提醒后发送更新。
+- 增加 API、时段、样本上下文、通知和去重测试。
+
+源码修改通过 151 项本地测试，其中 8 项 PostgreSQL 集成测试按设计在本地跳过。
+修改已合并到 `main`，但尚未部署到 GCP。
