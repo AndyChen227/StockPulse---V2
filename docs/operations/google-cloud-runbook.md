@@ -7,8 +7,8 @@
 # English
 
 > Status: production launch accepted; Dashboard, Pipeline v3, Gmail notifications, and Scheduler live
-> Last reviewed: 2026-08-21
-> Current cloud state: production Dashboard, Pipeline v3 Job, Gmail notifications, and two weekday Scheduler triggers live in `stockpulse-production`
+> Last reviewed: 2026-09-02
+> Current cloud state: V1.1 Dashboard and Pipeline Job, Gmail notifications, and two weekday Scheduler triggers live in `stockpulse-production`
 
 This is the source of truth for the first StockPulse cloud release. It records
 the deployed state, remaining work, architecture, cost boundaries, permissions,
@@ -444,6 +444,47 @@ Restore drill status:
 - the isolated restore drill is explicitly deferred; recovery gate 15 remains
   open until a restore to a separate instance is completed and validated
 
+## 13. V1.1 production deployment — 2026-09-02
+
+V1.1 was deployed from clean GitHub `main` commit
+`13361ce7a335dd45d6bfbe89a4e1302fe1f56c6c` to the existing
+`stockpulse-production` project in `us-west1`. No resources were created, and
+the existing Cloud Run service/Job, Artifact Registry repository, Cloud SQL,
+Secret Manager, Scheduler, IAM, monitoring, budget, retry, and paid-collection
+boundaries were retained.
+
+Immutable release artifacts:
+
+- Dashboard Cloud Build: `964da3c7-a5e4-4299-93d6-b51286db1962`
+- Dashboard image:
+  `us-west1-docker.pkg.dev/stockpulse-production/stockpulse/stockpulse-service@sha256:e3578e5d2e4e23c2881d7265e25903dbaed7d0e1325c50754977dec0208dbb06`
+- active Dashboard revision: `stockpulse-dashboard-00006-n9x`, serving 100% of traffic
+- Pipeline Cloud Build: `813edee1-3d7b-4029-93ca-d7468781731e`
+- Pipeline image:
+  `us-west1-docker.pkg.dev/stockpulse-production/stockpulse/job@sha256:8050c91e6a87aff85798e1314ca1c244da76b691f5323187c202cf5def0af614`
+
+Validation evidence:
+
+- the direct-IAP Dashboard loaded successfully, displayed the V1.1 bounded-sample
+  language and production data, and produced no browser console errors
+- execution `stockpulse-daily-pipeline-nbd96` completed successfully with one
+  successful task and container exit 0
+- durable pipeline run ID: `2451ea96a8a44489b98d2a35f8cd2c5f`
+- the bounded Actor run succeeded with five TSLA messages under the unchanged
+  five-message and USD 0.05 maximum-charge limits
+- the Dashboard run history showed the 2026-09-02 18:28 UTC run as `SUCCEEDED`,
+  sampled 5, with 5 new and 0 duplicate messages
+- no Error-level Cloud Run logs were present for the new Dashboard revision or
+  Pipeline execution after deployment
+- both weekday Scheduler jobs remained enabled at 09:15 and 18:00
+  `America/New_York` with no retry duration
+
+Configuration-drift note: the live Dashboard already had `maxScale=20` before
+this release, while this runbook's approved first-release table states a maximum
+of one instance. This image-only deployment deliberately preserved the live
+setting under the no-cost-boundary-change instruction. Reconcile the setting in
+a separately approved change; do not silently treat the drift as resolved.
+
 ---
 
 # 简体中文
@@ -816,3 +857,37 @@ SQL 会持续产生费用，直到停止或删除。任何破坏性清理前先�
 - 后续实例列表确认没有临时实例或持续演练费用；
 - 自动备份、7 天 PITR 与成功按需备份仍保持启用；
 - 独立恢复演练被明确暂缓；在恢复到独立实例并验证前，恢复门槛 15 保持开放。
+
+## 13. V1.1 生产部署 — 2026-09-02
+
+V1.1 从干净的 GitHub `main` 提交
+`13361ce7a335dd45d6bfbe89a4e1302fe1f56c6c` 部署到 `us-west1` 中现有的
+`stockpulse-production` 项目。本次没有创建资源，并保留现有 Cloud Run
+service/Job、Artifact Registry、Cloud SQL、Secret Manager、Scheduler、IAM、
+监控、预算、重试和付费采集边界。
+
+不可变发布产物：
+
+- Dashboard Cloud Build：`964da3c7-a5e4-4299-93d6-b51286db1962`；
+- Dashboard 镜像：
+  `us-west1-docker.pkg.dev/stockpulse-production/stockpulse/stockpulse-service@sha256:e3578e5d2e4e23c2881d7265e25903dbaed7d0e1325c50754977dec0208dbb06`；
+- 活动 Dashboard revision：`stockpulse-dashboard-00006-n9x`，承载 100% 流量；
+- Pipeline Cloud Build：`813edee1-3d7b-4029-93ca-d7468781731e`；
+- Pipeline 镜像：
+  `us-west1-docker.pkg.dev/stockpulse-production/stockpulse/job@sha256:8050c91e6a87aff85798e1314ca1c244da76b691f5323187c202cf5def0af614`。
+
+验证证据：
+
+- 直接 IAP Dashboard 成功加载，显示 V1.1 有界样本措辞和生产数据，浏览器控制台无错误；
+- execution `stockpulse-daily-pipeline-nbd96` 成功完成，1 个 task 成功且容器 exit 0；
+- 持久 Pipeline run ID：`2451ea96a8a44489b98d2a35f8cd2c5f`；
+- 有界 Actor 成功采集五条 TSLA 消息，仍受五条消息和最高 0.05 美元限制；
+- Dashboard 运行历史显示 2026-09-02 18:28 UTC 运行 `SUCCEEDED`，采样 5 条，
+  新增 5 条、重复 0 条；
+- 部署后新 Dashboard revision 与 Pipeline execution 均无 Error 级 Cloud Run 日志；
+- 两个工作日 Scheduler 继续启用，时间为 `America/New_York` 09:15 与 18:00，
+  retry duration 为 0。
+
+配置漂移说明：本次发布前线上 Dashboard 已是 `maxScale=20`，而本运行手册首版
+批准表写明最多一个实例。本次仅更新镜像，按“不改成本边界”要求保留线上设置。
+应在单独批准的变更中校准该设置，不应把此漂移默认为已解决。

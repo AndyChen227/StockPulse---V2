@@ -229,8 +229,13 @@ therefore focused on extracting more trustworthy meaning from existing data:
   describe the behavior and its cost boundary.
 
 Validation completed with 151 local tests: 143 passed and the 8 PostgreSQL
-integration tests were skipped locally as designed. Commit `fde13dc` is merged to
-`main`; production deployment remains a separate future action.
+integration tests were skipped locally as designed. The completed V1.1 source
+landed on `main` at commit `13361ce` and was deployed to production on
+2026-09-02. Cloud Build produced immutable Dashboard and Pipeline images; the
+Dashboard revision passed direct-IAP browser verification, and a bounded
+five-message Pipeline execution completed successfully with no Error-level
+Cloud Run logs. Existing resource, schedule, retry, and collection-cost
+boundaries were preserved.
 
 ---
 
@@ -427,4 +432,7 @@ Cloud SQL 是线上事实来源，Gmail 通知和两个 Scheduler 已验证，�
 - API、Dashboard、产品计划、README 和项目历史均以英文优先、完整双语方式记录该行为和成本边界。
 
 验证共运行 151 项本地测试：143 项通过，8 项 PostgreSQL 集成测试按设计在本地跳过。
-提交 `fde13dc` 已合并到 `main`；生产部署仍是独立的后续操作。
+完整 V1.1 源码最终以提交 `13361ce` 进入 `main`，并于 2026-09-02 部署到生产。
+Cloud Build 生成了 Dashboard 与 Pipeline 的不可变镜像；Dashboard revision
+通过直接 IAP 浏览器验证，一次五条消息的有界 Pipeline execution 成功完成，且
+Cloud Run 没有 Error 级日志。现有资源、计划、重试与采集成本边界均保持不变。

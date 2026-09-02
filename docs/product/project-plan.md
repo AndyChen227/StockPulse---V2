@@ -143,7 +143,10 @@ changing cloud resources:
 - Added API, session, sample-context, notification, and deduplication tests.
 
 The source change passed 151 local tests, with 8 PostgreSQL integration tests
-skipped locally as designed. It is merged to `main` but is not yet deployed to GCP.
+skipped locally as designed. It was merged to `main` and deployed to GCP from
+commit `13361ce` on 2026-09-02. The release retained the existing infrastructure
+and paid-collection boundaries; immutable image, revision, execution, and
+verification evidence is recorded in the cloud runbook.
 
 ---
 
@@ -275,4 +278,6 @@ V1 运维上线已在“独立恢复演练明确例外”的前提下通过验�
 - 增加 API、时段、样本上下文、通知和去重测试。
 
 源码修改通过 151 项本地测试，其中 8 项 PostgreSQL 集成测试按设计在本地跳过。
-修改已合并到 `main`，但尚未部署到 GCP。
+修改已合并到 `main`，并于 2026-09-02 从提交 `13361ce` 部署到 GCP。本次发布
+沿用现有基础设施与付费采集边界；不可变镜像、revision、execution 与验证证据
+记录在云端运行手册中。

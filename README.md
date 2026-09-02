@@ -231,6 +231,13 @@ The deployed first-release configuration and remaining boundaries are:
 | Credits | USD 300 Google Cloud trial credit confirmed and attached |
 | Manual collection | Locked in the first release |
 
+V1.1 was deployed from GitHub `main` commit `13361ce` on 2026-09-02. The
+Dashboard and Pipeline use immutable Artifact Registry digests, the new
+Dashboard revision is live behind direct IAP, and a bounded five-message
+Pipeline execution completed successfully. Existing Cloud Run, Scheduler,
+database, secret, retry, and paid-collection boundaries were retained. Full
+release evidence is recorded in the [Google Cloud Launch Runbook](docs/operations/google-cloud-runbook.md#13-v11-production-deployment--2026-09-02).
+
 The trial credit and billing attachment were confirmed in the authenticated Google Cloud console. A budget alert warns about spend; it does not automatically cap or stop resources.
 
 Follow [Google Cloud Launch Runbook](docs/operations/google-cloud-runbook.md) in order. Rendering deployment files is offline and does not create resources; applying them is a separate owner-approved action.
@@ -483,6 +490,12 @@ AI Job 镜像。
 | 预算 | 每月 20 美元提醒预算，阈值 50%、80%、100% |
 | 赠金 | 已确认并关联 300 美元 Google Cloud 试用额度 |
 | 手动采集 | 首个版本继续锁定 |
+
+V1.1 已于 2026-09-02 从 GitHub `main` 提交 `13361ce` 部署。Dashboard 与
+Pipeline 均使用 Artifact Registry 不可变摘要，新 Dashboard revision 已在直接
+IAP 后上线，一次五条消息的有界 Pipeline 执行成功完成。现有 Cloud Run、
+Scheduler、数据库、Secret、重试和付费采集边界均保持不变。完整发布证据见
+[Google Cloud 上线运行手册](docs/operations/google-cloud-runbook.md#13-v11-生产部署--2026-09-02)。
 
 试用额度和 Billing 关联已在登录后的 Google Cloud 控制台确认。预算提醒只负责告警，不会自动限制或停止支出。
 
