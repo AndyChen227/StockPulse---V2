@@ -2,7 +2,7 @@
 
 [English](#english) · [简体中文](#简体中文)
 
-> Last updated: 2026-08-28
+> Last updated: 2026-09-03
 >
 > Status: V1 operational launch accepted; isolated Cloud SQL restore drill explicitly deferred
 > Product target: a private, cost-controlled Google Cloud Dashboard with complete history
@@ -25,7 +25,7 @@ The product does not predict prices, trade, or provide financial advice.
 |---|---|---|
 | 1. Foundation | Cost-capped collection, validation, deduplication, local history, sentiment, CI | Complete |
 | 2. Durable data | Run history, metrics, migrations, repository contract | Complete |
-| 3. Analysis | Benchmark, pinned sentiment, topics, representatives | Engineering complete; quality expansion remains |
+| 3. Analysis | Benchmark, pinned sentiment, topics, representatives | 150-example sentiment benchmark complete; topic/representative review remains |
 | 4. Anomaly detection | Historical baseline, topic shift, explanations, replay safety | Engineering complete; production calibration remains |
 | 5. Product API | Read APIs, filters, pagination, guarded actions | Read path complete; browser write action locked |
 | 6. Dashboard | Responsive overview, trends, messages, and run history | Complete for first read-only release |
@@ -108,7 +108,7 @@ an owner-approved exception. The accepted gates are:
 
 Priority order after a stable observation period:
 
-1. Expand the sentiment benchmark to at least 150 human-reviewed examples.
+1. Add second-review and safely adapted real-message patterns to the 150-example sentiment benchmark without opening the held-out split.
 2. Evaluate topics and representative ranking on real messages.
 3. Calibrate anomaly thresholds with twice-daily history.
 4. Observe external failure-alert and application-email delivery, and tune notification signal after enough production history exists.
@@ -245,7 +245,7 @@ V1 运维上线已在“独立恢复演练明确例外”的前提下通过验�
 
 稳定观察一段时间后，按以下顺序推进：
 
-1. 把情绪基准扩展到至少 150 条人工复核样本。
+1. 在不打开保留集的前提下，为 150 条情绪基准增加第二人复核和安全改写的真实消息模式。
 2. 使用真实消息评估话题和代表消息排序。
 3. 使用每日两次的真实历史校准异常阈值。
 4. 持续观察外部失败告警和应用邮件投递，并在积累足够生产历史后调整通知信号。

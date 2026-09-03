@@ -4,6 +4,80 @@
 
 ---
 
+## V2 dataset note / V2 数据集说明
+
+`evaluations/finance_sentiment_v2.jsonl` expands the review set to 150
+synthetic, finance-specific examples: 50 Bullish, 50 Neutral, and 50 Bearish.
+It preserves the 36 V1 examples and adds separate metadata for financial
+`topic`, linguistic `challenge`, review `difficulty`, and evaluation `split`.
+The split contains 105 development and 45 held-out examples, balanced by
+label. Because the file and labels are public, `held_out` means excluded from
+routine tuning; it is not a secret or contamination-proof test set.
+
+`evaluations/finance_sentiment_v2.jsonl` 将评审集扩展为 150 条金融语境合成
+样例：Bullish、Neutral、Bearish 各 50 条。它保留 V1 的 36 条样例，并将金融
+`topic`、语言难点 `challenge`、审核难度 `difficulty` 和评估用途 `split`
+分开记录。数据包含 105 条开发样例和 45 条按标签平衡的保留样例。由于文件及
+标签公开，`held_out` 仅表示日常调试时不使用，并不等同于保密、不会被污染的
+最终测试集。
+
+Run a specific portion with `--split development` or `--split held_out`.
+V1 remains unchanged so its published hashes and model baselines are still
+reproducible.
+
+可使用 `--split development` 或 `--split held_out` 单独运行相应部分。V1 保持
+不变，因此已发布的数据哈希和模型基线仍可复现。
+
+### V2 development baseline / V2 开发集基线
+
+The pinned Twitter-RoBERTa model was evaluated on the 105-example development
+split. It scored 76.2% accuracy and 76.1% macro F1 (80 correct, 25 errors).
+Bullish recall was 68.6%, Neutral recall 97.1%, and Bearish recall 62.9%.
+Twenty directional examples were softened to Neutral, confirming that the
+model's main failure mode is under-detection. All four development sarcasm
+examples were wrong, and 5 of 9 trading-slang examples were wrong. The 45
+held-out examples were intentionally not evaluated during this analysis.
+
+固定的 Twitter-RoBERTa 模型在 105 条开发样例上取得 76.2% Accuracy 和
+76.1% Macro F1（正确 80 条，错误 25 条）。Bullish Recall 为 68.6%，
+Neutral Recall 为 97.1%，Bearish Recall 为 62.9%。其中 20 条有方向消息被
+弱化成 Neutral，说明主要失败模式仍是方向漏检。开发集中的 4 条讽刺样例全部
+答错，9 条交易俚语样例错了 5 条。本轮刻意没有运行 45 条保留样例。
+
+Machine-readable output is stored in
+`evaluations/results/twitter-roberta-v2-development.json`.
+
+The same split was evaluated with the pinned ProsusAI FinBERT revision. It
+scored 61.0% accuracy and 61.2% macro F1, with 13 Bullish/Bearish direction
+reversals. Its average confidence was 81.0% despite the lower accuracy. The
+Twitter-RoBERTa baseline therefore remains the safer of these two candidates.
+
+同一开发集也使用固定 revision 的 ProsusAI FinBERT 进行了评估。其 Accuracy
+为 61.0%，Macro F1 为 61.2%，并产生 13 次 Bullish/Bearish 严重方向反转。
+尽管准确率更低，它的平均置信度却达到 81.0%。因此，在这两个候选模型中，
+Twitter-RoBERTa 仍然是相对更安全的基线。
+
+| Model | Accuracy | Macro F1 | Direction reversals | Avg. confidence |
+|---|---:|---:|---:|---:|
+| Twitter-RoBERTa | **76.2%** | **76.1%** | **4** | 72.1% |
+| ProsusAI FinBERT | 61.0% | 61.2% | 13 | **81.0%** |
+
+The four Twitter-RoBERTa reversals were manually reviewed. Their gold labels
+remain justified: one explicitly buys the dip after support holds, two use
+sarcasm to criticize repeated incentives, and one argues that the valuation
+assumes perfect execution despite slowing growth. Labels were not changed to
+improve the model score.
+
+对 Twitter-RoBERTa 的 4 条方向反转进行了人工复核：一条明确表示支撑守住后
+抄底，两条通过讽刺批评重复优惠，一条认为增长放缓时的估值仍假设完美执行。
+这些正确标签均有充分依据，因此没有为了提高模型分数而修改标签。
+
+The FinBERT output is stored in
+`evaluations/results/prosus-finbert-v2-development.json`. The 45 held-out
+examples remain unevaluated.
+
+---
+
 # English
 
 > Status: provisional finance-specific baseline

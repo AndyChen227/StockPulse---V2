@@ -1,0 +1,683 @@
+{
+  "evaluation_schema_version": 2,
+  "dataset": {
+    "path": "evaluations/finance_sentiment_v2.jsonl",
+    "sha256": "823e9803f74e63326ad4d2aad379d9b44873397f98b3afa75e0c189583adee6b",
+    "examples": 105,
+    "split": "development"
+  },
+  "analysis": {
+    "model_name": "ProsusAI/finbert",
+    "model_revision": "4556d13015211d73dccd3fdd39d39232506f3e43",
+    "confidence_threshold": 0.6,
+    "analysis_version": "2:ProsusAI/finbert@4556d13015211d73dccd3fdd39d39232506f3e43:threshold=0.6"
+  },
+  "metrics": {
+    "total": 105,
+    "correct": 64,
+    "accuracy": 0.6095238095238096,
+    "macro_f1": 0.6123076923076923,
+    "low_confidence_count": 11,
+    "low_confidence_accuracy": 0.45454545454545453,
+    "high_confidence_accuracy": 0.6276595744680851,
+    "average_confidence": 0.8098465385891143,
+    "direction_reversals": 13,
+    "per_label": {
+      "Bullish": {
+        "precision": 0.7333333333333333,
+        "recall": 0.6285714285714286,
+        "f1": 0.6769230769230768,
+        "support": 35
+      },
+      "Neutral": {
+        "precision": 0.6,
+        "recall": 0.6,
+        "f1": 0.6,
+        "support": 35
+      },
+      "Bearish": {
+        "precision": 0.525,
+        "recall": 0.6,
+        "f1": 0.56,
+        "support": 35
+      }
+    },
+    "by_topic": {
+      "autonomy_and_robotaxi": {
+        "total": 7,
+        "correct": 3,
+        "accuracy": 0.42857142857142855
+      },
+      "competition_and_pricing": {
+        "total": 8,
+        "correct": 5,
+        "accuracy": 0.625
+      },
+      "demand_and_deliveries": {
+        "total": 10,
+        "correct": 7,
+        "accuracy": 0.7
+      },
+      "energy_and_other_business": {
+        "total": 4,
+        "correct": 3,
+        "accuracy": 0.75
+      },
+      "events_and_community": {
+        "total": 8,
+        "correct": 7,
+        "accuracy": 0.875
+      },
+      "fundamentals": {
+        "total": 15,
+        "correct": 13,
+        "accuracy": 0.8666666666666667
+      },
+      "macro_and_policy": {
+        "total": 6,
+        "correct": 4,
+        "accuracy": 0.6666666666666666
+      },
+      "management_and_governance": {
+        "total": 6,
+        "correct": 2,
+        "accuracy": 0.3333333333333333
+      },
+      "operations_and_quality": {
+        "total": 10,
+        "correct": 6,
+        "accuracy": 0.6
+      },
+      "regulation_and_legal": {
+        "total": 5,
+        "correct": 4,
+        "accuracy": 0.8
+      },
+      "trading_and_technical": {
+        "total": 17,
+        "correct": 5,
+        "accuracy": 0.29411764705882354
+      },
+      "valuation_and_analysts": {
+        "total": 9,
+        "correct": 5,
+        "accuracy": 0.5555555555555556
+      }
+    },
+    "by_challenge": {
+      "conditional_uncertain": {
+        "total": 8,
+        "correct": 4,
+        "accuracy": 0.5
+      },
+      "mixed_evidence": {
+        "total": 21,
+        "correct": 13,
+        "accuracy": 0.6190476190476191
+      },
+      "negation": {
+        "total": 11,
+        "correct": 6,
+        "accuracy": 0.5454545454545454
+      },
+      "noisy_social_text": {
+        "total": 6,
+        "correct": 5,
+        "accuracy": 0.8333333333333334
+      },
+      "question_or_quote": {
+        "total": 7,
+        "correct": 5,
+        "accuracy": 0.7142857142857143
+      },
+      "sarcasm": {
+        "total": 4,
+        "correct": 1,
+        "accuracy": 0.25
+      },
+      "straightforward": {
+        "total": 35,
+        "correct": 27,
+        "accuracy": 0.7714285714285715
+      },
+      "time_horizon": {
+        "total": 4,
+        "correct": 1,
+        "accuracy": 0.25
+      },
+      "trading_slang": {
+        "total": 9,
+        "correct": 2,
+        "accuracy": 0.2222222222222222
+      }
+    },
+    "by_difficulty": {
+      "easy": {
+        "total": 17,
+        "correct": 13,
+        "accuracy": 0.7647058823529411
+      },
+      "hard": {
+        "total": 20,
+        "correct": 9,
+        "accuracy": 0.45
+      },
+      "medium": {
+        "total": 68,
+        "correct": 42,
+        "accuracy": 0.6176470588235294
+      }
+    },
+    "confusion_matrix": {
+      "Bullish": {
+        "Bullish": 22,
+        "Neutral": 7,
+        "Bearish": 6
+      },
+      "Neutral": {
+        "Bullish": 1,
+        "Neutral": 21,
+        "Bearish": 13
+      },
+      "Bearish": {
+        "Bullish": 7,
+        "Neutral": 7,
+        "Bearish": 21
+      }
+    },
+    "errors": [
+      {
+        "id": "bull-005",
+        "category": "trading_and_technical",
+        "topic": "trading_and_technical",
+        "challenge": "trading_slang",
+        "difficulty": "medium",
+        "expected": "Bullish",
+        "predicted": "Neutral",
+        "confidence": 0.701,
+        "low_confidence": false,
+        "text": "I am buying this dip because the long-term thesis is intact."
+      },
+      {
+        "id": "bull-006",
+        "category": "trading_and_technical",
+        "topic": "trading_and_technical",
+        "challenge": "trading_slang",
+        "difficulty": "medium",
+        "expected": "Bullish",
+        "predicted": "Bearish",
+        "confidence": 0.9337,
+        "low_confidence": false,
+        "text": "Shorts may get squeezed if revenue guidance holds."
+      },
+      {
+        "id": "bull-007",
+        "category": "operations_and_quality",
+        "topic": "operations_and_quality",
+        "challenge": "negation",
+        "difficulty": "medium",
+        "expected": "Bullish",
+        "predicted": "Neutral",
+        "confidence": 0.4359,
+        "low_confidence": true,
+        "text": "The recall is manageable and does not change my bullish view."
+      },
+      {
+        "id": "bull-009",
+        "category": "valuation_and_analysts",
+        "topic": "valuation_and_analysts",
+        "challenge": "straightforward",
+        "difficulty": "medium",
+        "expected": "Bullish",
+        "predicted": "Neutral",
+        "confidence": 0.6383,
+        "low_confidence": false,
+        "text": "Analyst upgrade to Buy with a higher price target."
+      },
+      {
+        "id": "neutral-002",
+        "category": "trading_and_technical",
+        "topic": "trading_and_technical",
+        "challenge": "straightforward",
+        "difficulty": "medium",
+        "expected": "Neutral",
+        "predicted": "Bearish",
+        "confidence": 0.6962,
+        "low_confidence": false,
+        "text": "Shares are trading near yesterday's closing price."
+      },
+      {
+        "id": "neutral-006",
+        "category": "events_and_community",
+        "topic": "events_and_community",
+        "challenge": "conditional_uncertain",
+        "difficulty": "medium",
+        "expected": "Neutral",
+        "predicted": "Bearish",
+        "confidence": 0.5128,
+        "low_confidence": true,
+        "text": "I have no position and want to see the next delivery report."
+      },
+      {
+        "id": "neutral-007",
+        "category": "trading_and_technical",
+        "topic": "trading_and_technical",
+        "challenge": "straightforward",
+        "difficulty": "medium",
+        "expected": "Neutral",
+        "predicted": "Bearish",
+        "confidence": 0.7036,
+        "low_confidence": false,
+        "text": "The stock rose in early trading and then returned to flat."
+      },
+      {
+        "id": "neutral-009",
+        "category": "trading_and_technical",
+        "topic": "trading_and_technical",
+        "challenge": "conditional_uncertain",
+        "difficulty": "medium",
+        "expected": "Neutral",
+        "predicted": "Bearish",
+        "confidence": 0.646,
+        "low_confidence": false,
+        "text": "Could break higher or lower from this range; confirmation is missing."
+      },
+      {
+        "id": "neutral-010",
+        "category": "fundamentals",
+        "topic": "fundamentals",
+        "challenge": "mixed_evidence",
+        "difficulty": "medium",
+        "expected": "Neutral",
+        "predicted": "Bearish",
+        "confidence": 0.7341,
+        "low_confidence": false,
+        "text": "Revenue beat estimates, while earnings per share missed."
+      },
+      {
+        "id": "bear-006",
+        "category": "trading_and_technical",
+        "topic": "trading_and_technical",
+        "challenge": "negation",
+        "difficulty": "medium",
+        "expected": "Bearish",
+        "predicted": "Neutral",
+        "confidence": 0.6058,
+        "low_confidence": false,
+        "text": "This bounce does not change the bearish trend."
+      },
+      {
+        "id": "bear-009",
+        "category": "competition_and_pricing",
+        "topic": "competition_and_pricing",
+        "challenge": "straightforward",
+        "difficulty": "medium",
+        "expected": "Bearish",
+        "predicted": "Bullish",
+        "confidence": 0.7455,
+        "low_confidence": false,
+        "text": "Competition is gaining share while Tesla discounts more vehicles."
+      },
+      {
+        "id": "v2-bull-013",
+        "category": "demand_and_deliveries",
+        "topic": "demand_and_deliveries",
+        "challenge": "mixed_evidence",
+        "difficulty": "medium",
+        "expected": "Bullish",
+        "predicted": "Bearish",
+        "confidence": 0.7943,
+        "low_confidence": false,
+        "text": "Deliveries missed the headline estimate, but orders accelerated and inventory fell. I'm bullish into next quarter."
+      },
+      {
+        "id": "v2-bull-014",
+        "category": "trading_and_technical",
+        "topic": "trading_and_technical",
+        "challenge": "trading_slang",
+        "difficulty": "medium",
+        "expected": "Bullish",
+        "predicted": "Neutral",
+        "confidence": 0.4947,
+        "low_confidence": true,
+        "text": "$TSLA held support again. Added calls for the breakout."
+      },
+      {
+        "id": "v2-bull-015",
+        "category": "autonomy_and_robotaxi",
+        "topic": "autonomy_and_robotaxi",
+        "challenge": "conditional_uncertain",
+        "difficulty": "medium",
+        "expected": "Bullish",
+        "predicted": "Bearish",
+        "confidence": 0.8763,
+        "low_confidence": false,
+        "text": "If the FSD launch stays on schedule, the market is underpricing the software opportunity."
+      },
+      {
+        "id": "v2-bull-016",
+        "category": "regulation_and_legal",
+        "topic": "regulation_and_legal",
+        "challenge": "negation",
+        "difficulty": "medium",
+        "expected": "Bullish",
+        "predicted": "Neutral",
+        "confidence": 0.8836,
+        "low_confidence": false,
+        "text": "The new rules do not block commercial deployment, removing the biggest regulatory risk."
+      },
+      {
+        "id": "v2-bull-020",
+        "category": "energy_and_other_business",
+        "topic": "energy_and_other_business",
+        "challenge": "time_horizon",
+        "difficulty": "hard",
+        "expected": "Bullish",
+        "predicted": "Bearish",
+        "confidence": 0.621,
+        "low_confidence": false,
+        "text": "Autos may stay weak this quarter, but energy storage makes me bullish for years."
+      },
+      {
+        "id": "v2-bull-026",
+        "category": "management_and_governance",
+        "topic": "management_and_governance",
+        "challenge": "question_or_quote",
+        "difficulty": "medium",
+        "expected": "Bullish",
+        "predicted": "Neutral",
+        "confidence": 0.7207,
+        "low_confidence": false,
+        "text": "How can you stay bearish after management raised guidance and bought shares?"
+      },
+      {
+        "id": "v2-bull-028",
+        "category": "macro_and_policy",
+        "topic": "macro_and_policy",
+        "challenge": "trading_slang",
+        "difficulty": "easy",
+        "expected": "Bullish",
+        "predicted": "Bearish",
+        "confidence": 0.88,
+        "low_confidence": false,
+        "text": "EV credits survived and rates are falling. Staying long $TSLA."
+      },
+      {
+        "id": "v2-bull-033",
+        "category": "trading_and_technical",
+        "topic": "trading_and_technical",
+        "challenge": "trading_slang",
+        "difficulty": "medium",
+        "expected": "Bullish",
+        "predicted": "Bearish",
+        "confidence": 0.8369,
+        "low_confidence": false,
+        "text": "Bought the dip. Sellers could not break support despite terrible headlines."
+      },
+      {
+        "id": "v2-bull-035",
+        "category": "management_and_governance",
+        "topic": "management_and_governance",
+        "challenge": "straightforward",
+        "difficulty": "easy",
+        "expected": "Bullish",
+        "predicted": "Neutral",
+        "confidence": 0.704,
+        "low_confidence": false,
+        "text": "The board added two independent directors with manufacturing experience."
+      },
+      {
+        "id": "v2-neutral-013",
+        "category": "fundamentals",
+        "topic": "fundamentals",
+        "challenge": "mixed_evidence",
+        "difficulty": "medium",
+        "expected": "Neutral",
+        "predicted": "Bearish",
+        "confidence": 0.9242,
+        "low_confidence": false,
+        "text": "Revenue beat expectations, automotive margins missed, and guidance was unchanged."
+      },
+      {
+        "id": "v2-neutral-015",
+        "category": "trading_and_technical",
+        "topic": "trading_and_technical",
+        "challenge": "conditional_uncertain",
+        "difficulty": "medium",
+        "expected": "Neutral",
+        "predicted": "Bearish",
+        "confidence": 0.9304,
+        "low_confidence": false,
+        "text": "$TSLA could break above 280 or retest 240 if volume remains weak."
+      },
+      {
+        "id": "v2-neutral-018",
+        "category": "competition_and_pricing",
+        "topic": "competition_and_pricing",
+        "challenge": "time_horizon",
+        "difficulty": "hard",
+        "expected": "Neutral",
+        "predicted": "Bearish",
+        "confidence": 0.9671,
+        "low_confidence": false,
+        "text": "Near-term price cuts hurt margins, while lower prices may support long-term adoption."
+      },
+      {
+        "id": "v2-neutral-019",
+        "category": "management_and_governance",
+        "topic": "management_and_governance",
+        "challenge": "question_or_quote",
+        "difficulty": "hard",
+        "expected": "Neutral",
+        "predicted": "Bearish",
+        "confidence": 0.8406,
+        "low_confidence": false,
+        "text": "The article says the departure was planned, but an analyst called it concerning."
+      },
+      {
+        "id": "v2-neutral-023",
+        "category": "valuation_and_analysts",
+        "topic": "valuation_and_analysts",
+        "challenge": "mixed_evidence",
+        "difficulty": "medium",
+        "expected": "Neutral",
+        "predicted": "Bearish",
+        "confidence": 0.7538,
+        "low_confidence": false,
+        "text": "One analyst raised the target while another downgraded the stock to Hold."
+      },
+      {
+        "id": "v2-neutral-024",
+        "category": "trading_and_technical",
+        "topic": "trading_and_technical",
+        "challenge": "straightforward",
+        "difficulty": "easy",
+        "expected": "Neutral",
+        "predicted": "Bearish",
+        "confidence": 0.4215,
+        "low_confidence": true,
+        "text": "$TSLA is trading between support at 240 and resistance near 260."
+      },
+      {
+        "id": "v2-neutral-028",
+        "category": "macro_and_policy",
+        "topic": "macro_and_policy",
+        "challenge": "time_horizon",
+        "difficulty": "hard",
+        "expected": "Neutral",
+        "predicted": "Bullish",
+        "confidence": 0.9184,
+        "low_confidence": false,
+        "text": "Lower rates may support demand, while reduced EV subsidies may offset the benefit."
+      },
+      {
+        "id": "v2-neutral-032",
+        "category": "operations_and_quality",
+        "topic": "operations_and_quality",
+        "challenge": "straightforward",
+        "difficulty": "easy",
+        "expected": "Neutral",
+        "predicted": "Bearish",
+        "confidence": 0.6161,
+        "low_confidence": false,
+        "text": "The recall covers vehicles built between January and April."
+      },
+      {
+        "id": "v2-neutral-033",
+        "category": "demand_and_deliveries",
+        "topic": "demand_and_deliveries",
+        "challenge": "mixed_evidence",
+        "difficulty": "medium",
+        "expected": "Neutral",
+        "predicted": "Bearish",
+        "confidence": 0.7074,
+        "low_confidence": false,
+        "text": "China sales rose while European registrations declined."
+      },
+      {
+        "id": "v2-bear-014",
+        "category": "trading_and_technical",
+        "topic": "trading_and_technical",
+        "challenge": "trading_slang",
+        "difficulty": "medium",
+        "expected": "Bearish",
+        "predicted": "Neutral",
+        "confidence": 0.7273,
+        "low_confidence": false,
+        "text": "That was a dead-cat bounce. Loading puts before support breaks again."
+      },
+      {
+        "id": "v2-bear-015",
+        "category": "competition_and_pricing",
+        "topic": "competition_and_pricing",
+        "challenge": "sarcasm",
+        "difficulty": "hard",
+        "expected": "Bearish",
+        "predicted": "Bullish",
+        "confidence": 0.7741,
+        "low_confidence": false,
+        "text": "Another discount already? Yeah, demand must be absolutely incredible 🙄"
+      },
+      {
+        "id": "v2-bear-016",
+        "category": "autonomy_and_robotaxi",
+        "topic": "autonomy_and_robotaxi",
+        "challenge": "negation",
+        "difficulty": "medium",
+        "expected": "Bearish",
+        "predicted": "Neutral",
+        "confidence": 0.8767,
+        "low_confidence": false,
+        "text": "I don't believe the latest Robotaxi timeline; we have heard the promise for years."
+      },
+      {
+        "id": "v2-bear-018",
+        "category": "operations_and_quality",
+        "topic": "operations_and_quality",
+        "challenge": "noisy_social_text",
+        "difficulty": "hard",
+        "expected": "Bearish",
+        "predicted": "Neutral",
+        "confidence": 0.571,
+        "low_confidence": true,
+        "text": "more recalls... more warranty $$... but sure everything is fine 🤡"
+      },
+      {
+        "id": "v2-bear-023",
+        "category": "valuation_and_analysts",
+        "topic": "valuation_and_analysts",
+        "challenge": "straightforward",
+        "difficulty": "medium",
+        "expected": "Bearish",
+        "predicted": "Bullish",
+        "confidence": 0.9358,
+        "low_confidence": false,
+        "text": "The stock is priced for perfect execution despite slowing earnings growth."
+      },
+      {
+        "id": "v2-bear-025",
+        "category": "autonomy_and_robotaxi",
+        "topic": "autonomy_and_robotaxi",
+        "challenge": "sarcasm",
+        "difficulty": "hard",
+        "expected": "Bearish",
+        "predicted": "Neutral",
+        "confidence": 0.8508,
+        "low_confidence": false,
+        "text": "Sure, the Robotaxi launch is definitely happening 'next year' this time."
+      },
+      {
+        "id": "v2-bear-028",
+        "category": "management_and_governance",
+        "topic": "management_and_governance",
+        "challenge": "trading_slang",
+        "difficulty": "medium",
+        "expected": "Bearish",
+        "predicted": "Neutral",
+        "confidence": 0.877,
+        "low_confidence": false,
+        "text": "The board approved a huge package while shareholders absorb dilution. Staying short."
+      },
+      {
+        "id": "v2-bear-031",
+        "category": "demand_and_deliveries",
+        "topic": "demand_and_deliveries",
+        "challenge": "sarcasm",
+        "difficulty": "hard",
+        "expected": "Bearish",
+        "predicted": "Bullish",
+        "confidence": 0.8934,
+        "low_confidence": false,
+        "text": "Management says demand is fine—hence the third incentive this month, obviously."
+      },
+      {
+        "id": "v2-bear-032",
+        "category": "trading_and_technical",
+        "topic": "trading_and_technical",
+        "challenge": "negation",
+        "difficulty": "medium",
+        "expected": "Bearish",
+        "predicted": "Neutral",
+        "confidence": 0.3967,
+        "low_confidence": true,
+        "text": "The rally changes nothing; lower highs keep forming."
+      },
+      {
+        "id": "v2-bear-033",
+        "category": "autonomy_and_robotaxi",
+        "topic": "autonomy_and_robotaxi",
+        "challenge": "mixed_evidence",
+        "difficulty": "hard",
+        "expected": "Bearish",
+        "predicted": "Bullish",
+        "confidence": 0.847,
+        "low_confidence": false,
+        "text": "FSD disengagements improved slightly, nowhere near enough for deployment."
+      },
+      {
+        "id": "v2-bear-034",
+        "category": "valuation_and_analysts",
+        "topic": "valuation_and_analysts",
+        "challenge": "mixed_evidence",
+        "difficulty": "hard",
+        "expected": "Bearish",
+        "predicted": "Bullish",
+        "confidence": 0.8396,
+        "low_confidence": false,
+        "text": "Analysts raised the target after the stock had already moved beyond it."
+      },
+      {
+        "id": "v2-bear-035",
+        "category": "operations_and_quality",
+        "topic": "operations_and_quality",
+        "challenge": "mixed_evidence",
+        "difficulty": "hard",
+        "expected": "Bearish",
+        "predicted": "Bullish",
+        "confidence": 0.9422,
+        "low_confidence": false,
+        "text": "The factory hit its volume goal by sacrificing quality and increasing rework."
+      }
+    ]
+  }
+}

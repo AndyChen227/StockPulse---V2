@@ -176,7 +176,7 @@ The browser collection control is visible but locked. Production configuration r
 
 ## 7. Known limitations and technical debt
 
-1. The sentiment benchmark is small and synthetic. Expand it to at least 150 human-reviewed, Stocktwits-relevant examples with a held-out split.
+1. The sentiment benchmark now contains 150 balanced synthetic examples with a 105/45 development/held-out split. It still needs second-person review and safely adapted real-message patterns before production acceptance.
 2. Topic taxonomy and representative ranking need a manually labeled real-message evaluation.
 3. Anomaly thresholds need calibration after enough real twice-daily history exists.
 4. The configured Apify cost ceiling is recorded, but actual settled spend is not retrieved into run history.
@@ -206,7 +206,7 @@ The browser collection control is visible but locked. Production configuration r
 
 1. Complete and validate an isolated restore to a temporary Cloud SQL instance.
 2. Calibrate anomaly and notification thresholds with representative history.
-3. Expand human-reviewed sentiment and topic evaluation data.
+3. Add second-review and safely adapted real-message evidence to sentiment and topic evaluation data.
 4. Decide whether raw Apify snapshots require durable cloud archival.
 5. Keep manual Dashboard collection locked until IAP identity propagation,
    CSRF protection, distributed idempotency, and Job dispatch are complete.
@@ -236,6 +236,22 @@ Dashboard revision passed direct-IAP browser verification, and a bounded
 five-message Pipeline execution completed successfully with no Error-level
 Cloud Run logs. Existing resource, schedule, retry, and collection-cost
 boundaries were preserved.
+
+## 11. V1.2 sentiment benchmark expansion — 2026-09-03
+
+The finance-direction benchmark expanded from 36 to 150 balanced synthetic
+examples, with 105 development and 45 held-out rows. V2 separates financial
+topic, linguistic challenge, difficulty, and split metadata. The evaluation
+runner now reports per-slice accuracy and Bullish/Bearish direction reversals,
+remains backward-compatible with V1, and safely prints Emoji-bearing reports
+on non-UTF-8 Windows consoles.
+
+On the development split, pinned Twitter-RoBERTa scored 76.2% accuracy and
+76.1% macro F1 with 4 direction reversals. Pinned ProsusAI FinBERT scored 61.0%
+and 61.2% with 13 reversals despite higher average confidence. Twitter-RoBERTa
+remains the experimental baseline. The 45 held-out rows were not evaluated,
+and no production model, cloud resource, collection schedule, or cost boundary
+changed.
 
 ---
 
@@ -388,7 +404,7 @@ Cloud SQL 是线上事实来源，Gmail 通知和两个 Scheduler 已验证，�
 
 ## 7. 已知限制与技术债
 
-1. 情绪基准较小且为合成数据，需要扩展到至少 150 条人工复核、贴近 Stocktwits 的样本并保留测试集。
+1. 情绪基准现已包含 150 条平衡的合成样例，并按 105/45 划分开发集和保留集；在生产验收前仍需第二人复核和安全改写的真实消息模式。
 2. 话题体系和代表消息排序需要真实消息的人工标注评估。
 3. 异常阈值需要在积累足够的每日两次真实历史后校准。
 4. 当前记录配置的 Apify 成本上限，但尚未回收实际结算成本。
@@ -416,7 +432,7 @@ Cloud SQL 是线上事实来源，Gmail 通知和两个 Scheduler 已验证，�
 
 1. 完成并验证恢复到独立临时 Cloud SQL 实例的演练。
 2. 使用有代表性的历史校准异常和通知阈值。
-3. 扩大人工复核的情绪与话题评估数据。
+3. 为情绪和话题评估增加第二人复核及安全改写的真实消息证据。
 4. 决定 Apify 原始快照是否需要云端长期归档。
 5. 在 IAP 身份传递、CSRF、分布式幂等和 Job 调度完成前，继续锁定 Dashboard 手动采集。
 
@@ -436,3 +452,15 @@ Cloud SQL 是线上事实来源，Gmail 通知和两个 Scheduler 已验证，�
 Cloud Build 生成了 Dashboard 与 Pipeline 的不可变镜像；Dashboard revision
 通过直接 IAP 浏览器验证，一次五条消息的有界 Pipeline execution 成功完成，且
 Cloud Run 没有 Error 级日志。现有资源、计划、重试与采集成本边界均保持不变。
+
+## 11. V1.2 情绪基准扩展 — 2026-09-03
+
+金融方向基准从 36 条扩展到 150 条平衡合成样例，其中 105 条为开发集、45 条为
+保留集。V2 将金融主题、语言难点、难度和数据用途分别记录。评估运行器现在会
+输出各切片准确率与 Bullish/Bearish 严重方向反转，同时兼容 V1，并能在非 UTF-8
+Windows 终端安全打印包含 Emoji 的报告。
+
+在开发集上，固定的 Twitter-RoBERTa 达到 76.2% Accuracy、76.1% Macro F1，
+严重方向反转 4 次；固定的 ProsusAI FinBERT 为 61.0%、61.2%，方向反转 13 次，
+而且平均置信度更高。Twitter-RoBERTa 因此继续作为实验基线。45 条保留样例没有
+运行；生产模型、云资源、采集计划和成本边界均未改变。

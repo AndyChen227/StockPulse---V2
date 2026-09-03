@@ -17,6 +17,7 @@ from stockpulse.evaluation import (  # noqa: E402
     canonical_dataset_hash,
     evaluate_predictions,
     load_evaluation_set,
+    report_as_dict,
 )
 from stockpulse.sentiment import DEFAULT_MODEL_REVISION, SentimentResult  # noqa: E402
 
@@ -93,6 +94,35 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(report.high_confidence_accuracy, 1.0)
         self.assertEqual(report.errors[0]["id"], "2")
         self.assertAlmostEqual(report.per_label["Bearish"].precision, 0.5)
+        self.assertEqual(report.direction_reversals, 0)
+        self.assertEqual(report.by_topic["test"].total, 3)
+        self.assertAlmostEqual(report.by_topic["test"].accuracy, 2 / 3)
+
+    def test_direction_reversals_are_counted_separately(self) -> None:
+        examples = [
+            EvaluationExample("1", "up", "Bullish", "test"),
+            EvaluationExample("2", "down", "Bearish", "test"),
+        ]
+        report = evaluate_predictions(
+            examples,
+            [prediction("Bearish", 0.9), prediction("Bullish", 0.9)],
+        )
+        self.assertEqual(report.direction_reversals, 2)
+
+    def test_version_two_dataset_is_balanced_split_and_typed(self) -> None:
+        examples = load_evaluation_set(
+            PROJECT_ROOT / "evaluations" / "finance_sentiment_v2.jsonl"
+        )
+        self.assertEqual(len(examples), 150)
+        self.assertEqual(
+            {label: sum(x.label == label for x in examples) for label in
+             ("Bullish", "Neutral", "Bearish")},
+            {"Bullish": 50, "Neutral": 50, "Bearish": 50},
+        )
+        self.assertEqual(sum(x.split == "development" for x in examples), 105)
+        self.assertEqual(sum(x.split == "held_out" for x in examples), 45)
+        self.assertEqual(len({x.example_id for x in examples}), 150)
+        self.assertTrue(all(x.topic and x.challenge and x.difficulty for x in examples))
 
     def test_loader_rejects_duplicate_ids(self) -> None:
         with TemporaryDirectory() as directory:
@@ -127,6 +157,25 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(args.model, "ProsusAI/finbert")
         self.assertEqual(args.revision, "test-revision")
         self.assertEqual(args.confidence_threshold, 0.7)
+
+    def test_json_with_emoji_can_be_ascii_encoded_for_legacy_console(self) -> None:
+        payload = json.dumps({"text": "🚀"}, ensure_ascii=True)
+        payload.encode("gbk")
+        self.assertIn("\\ud83d\\ude80", payload)
+
+    def test_report_exposes_slice_metrics(self) -> None:
+        examples = [
+            EvaluationExample(
+                "1", "up", "Bullish", "legacy", "fundamentals",
+                "sarcasm", "hard", "development",
+            )
+        ]
+        report = report_as_dict(
+            evaluate_predictions(examples, [prediction("Neutral", 0.7)])
+        )
+        self.assertEqual(report["by_topic"]["fundamentals"]["total"], 1)
+        self.assertEqual(report["by_challenge"]["sarcasm"]["correct"], 0)
+        self.assertEqual(report["by_difficulty"]["hard"]["accuracy"], 0.0)
 
 
 if __name__ == "__main__":

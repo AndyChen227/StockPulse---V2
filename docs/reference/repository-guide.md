@@ -137,8 +137,10 @@ Tests mirror product boundaries, so the filename tells contributors which behavi
 | File or area | Responsibility |
 |---|---|
 | `evaluations/finance_sentiment_v1.jsonl` | Reviewed V1 finance-direction examples |
+| `evaluations/finance_sentiment_v2.jsonl` | 150 balanced examples with topic, challenge, difficulty, and development/held-out metadata |
 | `evaluations/results/twitter-roberta-v1.json` | Retained pinned-model baseline output |
 | `evaluations/results/prosus-finbert-v1.json` | Candidate comparison output |
+| `evaluations/results/*-v2-development.json` | V2 development-split model reports with slice metrics and direction reversals |
 | `docs/product/project-history.md` | PR-by-PR implementation record |
 | `docs/product/project-plan.md` | Current delivery state, next gates, and definition of done |
 | `docs/architecture/api.md` | API and error contracts |
@@ -293,8 +295,10 @@ Tests mirror product boundaries, so the filename tells contributors which behavi
 | 文件或区域 | 职责 |
 |---|---|
 | `evaluations/finance_sentiment_v1.jsonl` | 经过复核的 V1 金融方向样例 |
+| `evaluations/finance_sentiment_v2.jsonl` | 150 条平衡样例，包含主题、语言难点、难度和开发/保留集元数据 |
 | `evaluations/results/twitter-roberta-v1.json` | 保存的固定模型基线输出 |
 | `evaluations/results/prosus-finbert-v1.json` | 候选模型对比输出 |
+| `evaluations/results/*-v2-development.json` | 含切片指标与严重方向反转统计的 V2 开发集模型报告 |
 | `docs/product/project-history.md` | 按 PR 记录实现历程 |
 | `docs/product/project-plan.md` | 当前交付状态、后续门槛与完成标准 |
 | `docs/architecture/api.md` | API 与错误契约 |

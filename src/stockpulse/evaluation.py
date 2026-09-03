@@ -5,6 +5,7 @@ from dataclasses import asdict, dataclass
 from hashlib import sha256
 import json
 from pathlib import Path
+import sys
 from typing import Any, Sequence
 
 from stockpulse.sentiment import (
@@ -25,6 +26,10 @@ class EvaluationExample:
     text: str
     label: str
     category: str
+    topic: str = ""
+    challenge: str = ""
+    difficulty: str = ""
+    split: str = ""
 
 
 @dataclass(frozen=True)
@@ -33,6 +38,13 @@ class LabelMetrics:
     recall: float
     f1: float
     support: int
+
+
+@dataclass(frozen=True)
+class SliceMetrics:
+    total: int
+    correct: int
+    accuracy: float
 
 
 @dataclass(frozen=True)
@@ -45,7 +57,11 @@ class EvaluationReport:
     low_confidence_accuracy: float | None
     high_confidence_accuracy: float | None
     average_confidence: float
+    direction_reversals: int
     per_label: dict[str, LabelMetrics]
+    by_topic: dict[str, SliceMetrics]
+    by_challenge: dict[str, SliceMetrics]
+    by_difficulty: dict[str, SliceMetrics]
     confusion_matrix: dict[str, dict[str, int]]
     errors: tuple[dict[str, Any], ...]
 
@@ -63,7 +79,7 @@ def load_evaluation_set(path: Path) -> list[EvaluationExample]:
                 item = json.loads(line)
             except json.JSONDecodeError as error:
                 raise ValueError(f"Invalid JSON on line {line_number}.") from error
-            required = {"id", "text", "label", "category"}
+            required = {"id", "text", "label"}
             missing = required.difference(item)
             if missing:
                 raise ValueError(
@@ -73,7 +89,11 @@ def load_evaluation_set(path: Path) -> list[EvaluationExample]:
             example_id = str(item["id"]).strip()
             text = str(item["text"]).strip()
             label = str(item["label"]).strip()
-            category = str(item["category"]).strip()
+            category = str(item.get("category", item.get("topic", ""))).strip()
+            topic = str(item.get("topic", category)).strip()
+            challenge = str(item.get("challenge", category)).strip()
+            difficulty = str(item.get("difficulty", "")).strip()
+            split = str(item.get("split", "")).strip()
             if not example_id or example_id in seen_ids:
                 raise ValueError(f"Evaluation ID is empty or duplicated: {example_id!r}.")
             if not text or not category:
@@ -81,7 +101,11 @@ def load_evaluation_set(path: Path) -> list[EvaluationExample]:
             if label not in LABELS:
                 raise ValueError(f"Evaluation example {example_id} has invalid label.")
             seen_ids.add(example_id)
-            examples.append(EvaluationExample(example_id, text, label, category))
+            if split and split not in {"development", "held_out"}:
+                raise ValueError(f"Evaluation example {example_id} has invalid split.")
+            examples.append(EvaluationExample(
+                example_id, text, label, category, topic, challenge, difficulty, split
+            ))
 
     if not examples:
         raise ValueError("Evaluation set is empty.")
@@ -104,7 +128,11 @@ def evaluate_predictions(
     }
     errors: list[dict[str, Any]] = []
     low_total = low_correct = high_total = high_correct = correct = 0
+    direction_reversals = 0
     total_confidence = 0.0
+    slice_counts: dict[str, dict[str, list[int]]] = {
+        "topic": {}, "challenge": {}, "difficulty": {}
+    }
 
     for example, prediction in zip(examples, predictions, strict=True):
         if prediction.sentiment not in LABELS:
@@ -112,7 +140,18 @@ def evaluate_predictions(
         confusion[example.label][prediction.sentiment] += 1
         is_correct = example.label == prediction.sentiment
         correct += int(is_correct)
+        direction_reversals += int(
+            {example.label, prediction.sentiment} == {"Bullish", "Bearish"}
+        )
         total_confidence += prediction.confidence
+        for field in slice_counts:
+            value = getattr(example, field)
+            if not value and field in {"topic", "challenge"}:
+                value = example.category
+            if value:
+                counts = slice_counts[field].setdefault(value, [0, 0])
+                counts[0] += 1
+                counts[1] += int(is_correct)
         if prediction.low_confidence:
             low_total += 1
             low_correct += int(is_correct)
@@ -124,6 +163,9 @@ def evaluate_predictions(
                 {
                     "id": example.example_id,
                     "category": example.category,
+                    "topic": example.topic,
+                    "challenge": example.challenge,
+                    "difficulty": example.difficulty,
                     "expected": example.label,
                     "predicted": prediction.sentiment,
                     "confidence": round(prediction.confidence, 4),
@@ -146,6 +188,12 @@ def evaluate_predictions(
         )
         per_label[label] = LabelMetrics(precision, recall, f1, support)
 
+    def summarize(field: str) -> dict[str, SliceMetrics]:
+        return {
+            name: SliceMetrics(total, matched, matched / total)
+            for name, (total, matched) in sorted(slice_counts[field].items())
+        }
+
     return EvaluationReport(
         total=len(examples),
         correct=correct,
@@ -155,7 +203,11 @@ def evaluate_predictions(
         low_confidence_accuracy=low_correct / low_total if low_total else None,
         high_confidence_accuracy=high_correct / high_total if high_total else None,
         average_confidence=total_confidence / len(examples),
+        direction_reversals=direction_reversals,
         per_label=per_label,
+        by_topic=summarize("topic"),
+        by_challenge=summarize("challenge"),
+        by_difficulty=summarize("difficulty"),
         confusion_matrix=confusion,
         errors=tuple(errors),
     )
@@ -179,8 +231,9 @@ def build_parser() -> ArgumentParser:
     parser.add_argument(
         "--dataset",
         type=Path,
-        default=Path("evaluations/finance_sentiment_v1.jsonl"),
+        default=Path("evaluations/finance_sentiment_v2.jsonl"),
     )
+    parser.add_argument("--split", choices=("all", "development", "held_out"), default="all")
     parser.add_argument("--json-output", type=Path)
     parser.add_argument("--model", default=DEFAULT_MODEL_NAME)
     parser.add_argument("--revision", default=DEFAULT_MODEL_REVISION)
@@ -195,6 +248,10 @@ def build_parser() -> ArgumentParser:
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     examples = load_evaluation_set(args.dataset)
+    if args.split != "all":
+        examples = [example for example in examples if example.split == args.split]
+        if not examples:
+            raise ValueError(f"Dataset contains no examples for split {args.split!r}.")
     analyzer = SentimentAnalyzer(
         model_name=args.model,
         model_revision=args.revision,
@@ -204,11 +261,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     report = evaluate_predictions(examples, predictions)
     first_prediction = predictions[0]
     output = {
-        "evaluation_schema_version": 1,
+        "evaluation_schema_version": 2,
         "dataset": {
             "path": args.dataset.as_posix(),
             "sha256": canonical_dataset_hash(args.dataset),
             "examples": len(examples),
+            "split": args.split,
         },
         "analysis": {
             "model_name": first_prediction.model_name,
@@ -219,7 +277,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         "metrics": report_as_dict(report),
     }
     payload = json.dumps(output, indent=2, ensure_ascii=False)
-    print(payload)
+    console_encoding = (getattr(sys.stdout, "encoding", None) or "").lower()
+    console_payload = (
+        payload
+        if console_encoding.startswith("utf")
+        else json.dumps(output, indent=2, ensure_ascii=True)
+    )
+    print(console_payload)
     if args.json_output is not None:
         args.json_output.parent.mkdir(parents=True, exist_ok=True)
         args.json_output.write_text(payload + "\n", encoding="utf-8")
