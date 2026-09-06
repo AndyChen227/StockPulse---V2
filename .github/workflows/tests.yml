@@ -116,3 +116,20 @@ jobs:
         run: |
           docker run --rm --entrypoint python stockpulse-job:ci -c "import torch, transformers, psycopg"
           docker run --rm --entrypoint python stockpulse-job:ci -c "from transformers import AutoTokenizer; from stockpulse.sentiment import DEFAULT_MODEL_NAME, DEFAULT_MODEL_REVISION; AutoTokenizer.from_pretrained(DEFAULT_MODEL_NAME, revision=DEFAULT_MODEL_REVISION, local_files_only=True)"
+          docker run --rm --env HF_HUB_OFFLINE=1 --env TRANSFORMERS_OFFLINE=1 --entrypoint python stockpulse-job:ci -c "from stockpulse.sentiment import SentimentAnalyzer; result = SentimentAnalyzer().analyze(['Tesla demand improved.']); assert len(result) == 1 and result[0].sentiment in {'Bullish', 'Neutral', 'Bearish'}"
+
+  dashboard-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Install isolated browser test dependencies
+        run: |
+          npm install --prefix /tmp/stockpulse-browser playwright@1.62.1
+          /tmp/stockpulse-browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Check Dashboard behavior at desktop and mobile widths
+        env:
+          NODE_PATH: /tmp/stockpulse-browser/node_modules
+        run: node tests/dashboard.cjs

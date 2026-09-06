@@ -102,9 +102,10 @@ class NotificationTests(unittest.TestCase):
             external_run_id="apify-1",
         )
 
-        self.assertIn("volume_spike", anomaly_body)
+        self.assertIn("bearish_shift", anomaly_body)
+        self.assertNotIn("volume_spike", anomaly_body)
         self.assertIn("Evidence", anomaly_body)
-        self.assertIn("HIGH SEVERITY", anomaly_html)
+        self.assertIn("MEDIUM SEVERITY", anomaly_html)
         self.assertIn("Why the system flagged this", anomaly_html)
         self.assertIn("IN PLAIN ENGLISH", anomaly_html)
         self.assertIn("PROFESSIONAL ANALYSIS", anomaly_html)

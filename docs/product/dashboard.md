@@ -6,6 +6,10 @@
 
 # English
 
+Current source adds range-aware topics/evaluations/runs, read-only run detail, collection freshness and related source evidence. The overview remains latest/all-history.
+
+> Current source note (2026-09-06): the [signal correctness update](signal-quality-correctness.md) documents the new detector/topic versions, date-range behavior, offline review workflow, validation and pending deployment. Production remains the recorded V1.1 release.
+
 ## Bounded-sample interpretation
 
 Dashboard counts describe the deliberately bounded StockPulse sample, not total
@@ -83,6 +87,10 @@ invented sample data. Collection is still a separate, explicit command.
 ---
 
 # 简体中文
+
+当前源码新增按范围筛选的话题／评估／运行记录、只读运行详情、采集新鲜度和相关原文证据；概览保持最新／全部历史口径。
+
+> 当前源码说明（2026-09-06）：[信号正确性更新](signal-quality-correctness.md)集中说明新版检测器／话题、日期范围、离线复核、验证和待部署事项。生产环境仍以已记录的 V1.1 发布为准。
 
 ## 有界样本的解释方式
 

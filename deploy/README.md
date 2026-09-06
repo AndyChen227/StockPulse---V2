@@ -6,6 +6,8 @@
 
 # English
 
+> Current source note (2026-09-06): the [signal correctness update](../docs/product/signal-quality-correctness.md) documents the new detector/topic versions, date-range behavior, offline review workflow, validation and pending deployment. Production remains the recorded V1.1 release.
+
 These files prepare the first Google Cloud release without creating or changing
 any cloud resource. They follow the official Cloud Run service and Job YAML
 schemas and the Cloud Scheduler Jobs API trigger pattern.
@@ -90,6 +92,8 @@ Scheduler enablement.
 ---
 
 # 简体中文
+
+> 当前源码说明（2026-09-06）：[信号正确性更新](../docs/product/signal-quality-correctness.md)集中说明新版检测器／话题、日期范围、离线复核、验证和待部署事项。生产环境仍以已记录的 V1.1 发布为准。
 
 这些文件用于准备首个 Google Cloud 版本，但本身不会创建或修改任何云资源。
 它们遵循官方 Cloud Run 服务、Cloud Run Job YAML 模式和 Cloud Scheduler

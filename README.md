@@ -22,9 +22,11 @@
 
 # English
 
+> Current source note (2026-09-06): the [signal correctness update](docs/product/signal-quality-correctness.md) documents the new detector/topic versions, date-range behavior, offline review workflow, validation and pending deployment. Production remains the recorded V1.1 release.
+
 > **Current state — 2026-08-21:** V1 is live in GCP project `stockpulse-production`. The IAP-protected Dashboard, Cloud SQL PostgreSQL 17, Pipeline v3 Cloud Run Job, Gmail notifications, two no-retry weekday Scheduler triggers, external Job-failure alert, and backup controls have been production-validated. Historical SQLite migration was skipped because no local snapshot existed. The isolated Cloud SQL restore drill is explicitly deferred after an HTTP 403 response before instance creation.
 
-> **Source update — 2026-08-28:** The no-cost V1.1 signal-clarity upgrade is merged in commit [`fde13dc`](https://github.com/AndyChen227/StockPulse---V2/commit/fde13dc4e3a2451d31ebdde6f00710051de95891). It labels all counts as bounded samples, exposes four sample-adequacy states, derives Morning/Evening Eastern collection sessions, and allows materially changed same-day anomaly alerts while suppressing identical duplicates. This source update has not yet been deployed to GCP and does not increase Apify usage.
+> **Source update — 2026-08-28:** The no-cost V1.1 signal-clarity upgrade is merged in commit [`fde13dc`](https://github.com/AndyChen227/StockPulse---V2/commit/fde13dc4e3a2451d31ebdde6f00710051de95891). It labels all counts as bounded samples, exposes four sample-adequacy states, derives Morning/Evening Eastern collection sessions, and allows materially changed same-day anomaly alerts while suppressing identical duplicates. V1.1 was deployed on 2026-09-02; the September 6 correctness changes below are source-only and do not increase Apify usage.
 
 ## What StockPulse does
 
@@ -128,7 +130,7 @@ runs.
 - Backend-neutral repository contract with SQLite and PostgreSQL implementations
 - Versioned sentiment analysis with a pinned model revision and explicit confidence threshold
 - Safe, idempotent reanalysis behavior and low-confidence tracking
-- A reproducible 36-example finance-direction benchmark and a documented FinBERT comparison
+- A reproducible 150-example synthetic finance-direction benchmark with a 105/45 development/held-out split and a documented FinBERT comparison
 - Versioned multi-label TSLA topic taxonomy and representative-message ranking
 - Daily sentiment, volume, confidence, and topic metrics
 - A versioned 28-day rolling-median anomaly baseline with topic-shift evidence
@@ -153,7 +155,7 @@ The complete milestone-by-milestone record is in [Project History](docs/product/
 - Historical SQLite migration was intentionally skipped because no local database snapshot was found
 - Browser-triggered collection remains disabled
 - The isolated restore-to-new-instance drill is deferred; the 2026-08-21 attempt received HTTP 403 before creating a resource
-- The first 36-example sentiment benchmark is provisional and needs a larger human-reviewed set
+- The 150-example synthetic benchmark remains provisional and needs real-message and second-review evidence
 - Topic and anomaly thresholds need calibration against a representative production history
 - Durable cloud archival of raw Apify JSON snapshots is not yet designed
 
@@ -285,9 +287,11 @@ MIT licensed. StockPulse is for engineering and informational research only and 
 
 # 简体中文
 
+> 当前源码说明（2026-09-06）：[信号正确性更新](docs/product/signal-quality-correctness.md)集中说明新版检测器／话题、日期范围、离线复核、验证和待部署事项。生产环境仍以已记录的 V1.1 发布为准。
+
 > **当前状态（2026-08-21）：** V1 已在 GCP 项目 `stockpulse-production` 正式上线。受 IAP 保护的 Dashboard、Cloud SQL PostgreSQL 17、Pipeline v3 Cloud Run Job、Gmail 通知、两个不自动重试的工作日 Scheduler、外部 Job 失败告警和备份控制均已通过生产验证。由于不存在本地 SQLite 快照，历史迁移已跳过。Cloud SQL 独立恢复演练在创建实例前收到 HTTP 403，因此被明确暂缓。
 
-> **源码更新（2026-08-28）：** 零新增费用的 V1.1 信号解释升级已通过提交 [`fde13dc`](https://github.com/AndyChen227/StockPulse---V2/commit/fde13dc4e3a2451d31ebdde6f00710051de95891) 合并。它将所有数量明确标记为有界样本，增加四级样本状态，按美东时间推导 Morning/Evening 采集时段，并在抑制相同重复提醒的同时允许发送同日发生实质变化的异常更新。该源码更新尚未部署到 GCP，也不会增加 Apify 使用量。
+> **源码更新（2026-08-28）：** 零新增费用的 V1.1 信号解释升级已通过提交 [`fde13dc`](https://github.com/AndyChen227/StockPulse---V2/commit/fde13dc4e3a2451d31ebdde6f00710051de95891) 合并。它将所有数量明确标记为有界样本，增加四级样本状态，按美东时间推导 Morning/Evening 采集时段，并在抑制相同重复提醒的同时允许发送同日发生实质变化的异常更新。V1.1 已于 2026-09-02 部署到 GCP；9 月 6 日正确性修复尚未部署，也不会增加 Apify 使用量。
 
 ## StockPulse 是什么
 
@@ -388,7 +392,7 @@ Monitoring 则能覆盖应用代码尚未运行时发生的资源就绪或容器
 - 与后端无关的仓库契约，以及 SQLite 和 PostgreSQL 两种实现
 - 固定模型 revision、明确置信度阈值的版本化情绪分析
 - 安全、幂等的重新分析行为和低置信度记录
-- 可复现的 36 条金融方向基准，以及有记录的 FinBERT 对比
+- 可复现的 150 条合成金融方向基准（105 条开发集／45 条保留集），以及有记录的 FinBERT 对比
 - 版本化、多标签的 TSLA 话题体系和代表消息排序
 - 每日情绪、讨论量、置信度和话题指标
 - 版本化的 28 天滚动中位数异常基线，并加入话题变化证据
@@ -413,7 +417,7 @@ Monitoring 则能覆盖应用代码尚未运行时发生的资源就绪或容器
 - 由于没有找到本地 SQLite 数据库快照，历史迁移已明确跳过
 - 浏览器触发采集仍处于禁用状态
 - 独立恢复到新实例的演练暂缓；2026-08-21 的尝试在创建资源前收到 HTTP 403
-- 当前 36 条情绪基准仍是临时基线，需要更大的人工复核数据集
+- 150 条合成情绪基准仍是临时基线，需要真实消息证据与第二人复核
 - 话题和异常阈值仍需基于有代表性的生产历史进行校准
 - Apify 原始 JSON 的云端持久归档方案尚未设计
 

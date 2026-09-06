@@ -724,7 +724,7 @@ def store_anomaly_results(
             for result in results:
                 cursor = connection.execute(
                     """
-                    INSERT OR IGNORE INTO anomaly_results (
+                    INSERT INTO anomaly_results (
                         fingerprint, stat_date, analysis_version,
                         detector_version, topic_version, status, severity, signals_json,
                         explanation, history_days, baseline_start_date,
@@ -733,6 +733,7 @@ def store_anomaly_results(
                         sentiment_shift, shifted_topic, current_topic_share,
                         baseline_topic_share, topic_share_shift, created_at
                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(fingerprint) DO NOTHING
                     """,
                     (
                         result.fingerprint,
@@ -770,6 +771,8 @@ def get_anomaly_history(
     analysis_version: str | None = None,
     detector_version: str | None = None,
     anomalies_only: bool = False,
+    start_date: str | None = None,
+    end_date: str | None = None,
     limit: int = 100,
 ) -> list[dict[str, Any]]:
     """Return bounded anomaly evaluation history for the future API."""
@@ -788,6 +791,12 @@ def get_anomaly_history(
         parameters.append(detector_version)
     if anomalies_only:
         filters.append("status = 'anomaly'")
+    if start_date:
+        filters.append("stat_date >= ?")
+        parameters.append(start_date)
+    if end_date:
+        filters.append("stat_date <= ?")
+        parameters.append(end_date)
     parameters.append(limit)
     with closing(sqlite3.connect(database_path)) as connection:
         connection.row_factory = sqlite3.Row
@@ -797,7 +806,7 @@ def get_anomaly_history(
             f"""
             SELECT * FROM anomaly_results
             WHERE {' AND '.join(filters)}
-            ORDER BY stat_date DESC, created_at DESC
+            ORDER BY stat_date DESC, created_at DESC, fingerprint DESC
             LIMIT ?
             """,
             parameters,
@@ -829,7 +838,7 @@ def get_representative_candidates(
             """
             SELECT m.message_id, m.body, mt.topic, mt.score AS topic_score,
                    m.ai_sentiment, m.ai_confidence, m.user_followers,
-                   m.created_at, m.url
+                   m.created_at, m.url, m.username
             FROM message_topics mt
             JOIN messages m ON m.message_id = mt.message_id
             WHERE mt.topic = ? AND mt.topic_version = ?
@@ -849,6 +858,7 @@ def get_representative_candidates(
             user_followers=row["user_followers"],
             created_at=str(row["created_at"]),
             url=row["url"],
+            username=row["username"],
         )
         for row in rows
     ]

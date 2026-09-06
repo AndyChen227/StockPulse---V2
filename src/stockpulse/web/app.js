@@ -1,4 +1,4 @@
-const state = { days: 30, messageCursor: null, messageHasMore: false, failedRunsOnly: false, metrics: [], chartPoints: [] };
+const state = { days: 30, messageCursor: null, messageHasMore: false, failedRunsOnly: false, metrics: [], chartPoints: [], dashboardRequest: 0, messageRequest: 0, runRequest: 0, evidenceRequest: 0, detailRequest: 0 };
 const $ = (id) => document.getElementById(id);
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -77,6 +77,8 @@ function setupMotion() {
 }
 
 async function loadDashboard() {
+  const request = ++state.dashboardRequest;
+  ++state.messageRequest; ++state.runRequest; ++state.evidenceRequest;
   setBusy(true);
   clearError();
   const range = dateRange();
@@ -85,22 +87,24 @@ async function loadDashboard() {
       api("/api/v1/ready", {}, true),
       api("/api/v1/overview"),
       api("/api/v1/metrics/sentiment", range),
-      api("/api/v1/topics"),
-      api("/api/v1/anomalies", { limit: 1 }),
+      api("/api/v1/topics", range),
+      api("/api/v1/anomalies", { ...range, limit: 1 }),
     ]);
+    if (request !== state.dashboardRequest) return;
     renderSystem(ready);
     renderOverview(overview);
     state.metrics = metrics.data || [];
     drawTrendChart(state.metrics);
     renderTopics(topics.data || []);
-    renderAnomaly((anomalies.data || [])[0] || overview.latest_anomaly);
+    renderAnomaly((anomalies.data || [])[0] || null);
     populateTopicFilter(topics.data || []);
     await Promise.all([loadMessages(true), loadRuns()]);
   } catch (error) {
+    if (request !== state.dashboardRequest) return;
     showError(error.message || "Dashboard data could not be loaded.");
     renderSystem(null, true);
   } finally {
-    setBusy(false);
+    if (request === state.dashboardRequest) setBusy(false);
   }
 }
 
@@ -125,9 +129,15 @@ function renderSystem(ready, hardError = false) {
 }
 
 function renderOverview(data) {
+  const freshness = data.freshness || {};
+  $("collection-freshness").textContent = `${title(freshness.status || "unknown")} · Last successful pipeline: ${formatDateTime(freshness.last_success_at)} · Next scheduled: ${formatDateTime(freshness.next_collection_at)} (30-minute grace)`;
   const metric = data.latest_metric;
   if (!metric) {
     $("freshness").textContent = "No analyzed history yet";
+    ["sentiment-score", "confidence", "message-volume", "bullish-count", "bearish-count", "anomaly-status"].forEach(id => $(id).textContent = "—");
+    $("sentiment-label").textContent = "Awaiting data";
+    $("sample-status").textContent = "No data";
+    ["bullish-bar", "neutral-bar", "bearish-bar"].forEach(id => $(id).style.width = "0%");
     return;
   }
   const score = Number(metric.sentiment_score || 0);
@@ -175,6 +185,8 @@ function renderTopics(rows) {
 
 function renderAnomaly(item) {
   const badge = $("anomaly-badge");
+  const evidenceRequest = ++state.evidenceRequest;
+  $("anomaly-sources").textContent = "";
   if (!item) {
     badge.className = "badge muted";
     badge.textContent = "Not evaluated";
@@ -186,14 +198,45 @@ function renderAnomaly(item) {
   badge.textContent = title(item.status);
   $("anomaly-explanation").textContent = item.explanation;
   $("anomaly-details").innerHTML = [
-    ["History", `${number(item.history_days)} days`],
+    ["Evaluated", formatDateTime(item.created_at)],
+    ["Metric date (UTC)", formatDate(item.stat_date)],
+    ["Sample", `${number(item.current_messages)} · ${item.sample_adequacy?.label || "Bounded sample"}`],
+    ["Baseline window", `${item.baseline_start_date || "—"} → ${item.baseline_end_date || "—"}`],
+    ["History", `${number(item.history_days)} comparable days`],
+    ["Current / baseline sentiment", `${signed(item.current_sentiment)} / ${item.baseline_sentiment == null ? "—" : signed(item.baseline_sentiment)}`],
+    ["Sentiment threshold", item.thresholds?.sentiment_shift ?? "—"],
+    ["Topic share / baseline", `${percent(item.current_topic_share)} / ${percent(item.baseline_topic_share)}`],
+    ["Topic threshold", percent(item.thresholds?.topic_share_shift)],
+    ["Evaluation ID", item.fingerprint],
     ["Sample-count ratio", item.volume_ratio == null ? "—" : `${Number(item.volume_ratio).toFixed(2)}×`],
     ["Sentiment shift", item.sentiment_shift == null ? "—" : signed(item.sentiment_shift)],
     ["Topic shift", item.shifted_topic || "—"],
   ].map(([term, value]) => `<div><dt>${term}</dt><dd>${escapeHtml(value)}</dd></div>`).join("");
+  loadAnomalySources(item, evidenceRequest);
+}
+
+async function loadAnomalySources(item, request) {
+  const container = $("anomaly-sources");
+  container.textContent = "Loading related source messages…";
+  try {
+    const payload = await api("/api/v1/messages", { start_date: item.stat_date, end_date: item.stat_date, topic: item.shifted_topic, limit: 100 });
+    if (request !== state.evidenceRequest) return;
+    const authors = new Set(), bodies = new Set();
+    const rows = (payload.data || []).filter(row => {
+      const body = row.body.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+      const author = (row.username || "").toLowerCase();
+      if (bodies.has(body) || (author && authors.has(author))) return false;
+      bodies.add(body); if (author) authors.add(author); return true;
+    }).slice(0, 3);
+    container.innerHTML = '<p>Related stored messages for this UTC date; current labels, not a frozen evidence snapshot. Counts are bounded samples, not platform activity.</p>' + (rows.length ? rows.map(row => `<blockquote><p>${escapeHtml(row.body)}</p><small>${escapeHtml(row.username || "Unknown author")} · ${escapeHtml(row.ai_sentiment || "Pending")}</small>${safeUrl(row.url) ? ` <a href="${escapeHtml(safeUrl(row.url))}" target="_blank" rel="noopener noreferrer">Original post</a>` : ""}</blockquote>`).join("") : '<p>No related source messages available.</p>');
+  } catch (error) {
+    if (request === state.evidenceRequest) container.textContent = `Source evidence unavailable: ${error.message}`;
+  }
 }
 
 async function loadMessages(reset) {
+  const request = ++state.messageRequest;
+  $("load-more").disabled = true;
   if (reset) state.messageCursor = null;
   const range = dateRange();
   const params = {
@@ -206,6 +249,7 @@ async function loadMessages(reset) {
   };
   try {
     const payload = await api("/api/v1/messages", params);
+    if (request !== state.messageRequest) return;
     const rows = payload.data || [];
     renderMessages(rows, !reset);
     state.messageCursor = payload.meta.next_cursor;
@@ -214,8 +258,11 @@ async function loadMessages(reset) {
     $("messages-state").textContent = rows.length ? `${rows.length} message${rows.length === 1 ? "" : "s"} on this page` : "No messages match these filters";
     $("message-count-label").textContent = state.messageHasMore ? "More results available" : "End of results";
   } catch (error) {
+    if (request !== state.messageRequest) return;
     $("messages-state").textContent = error.message;
     if (reset) renderMessages([], false);
+  } finally {
+    if (request === state.messageRequest) $("load-more").disabled = false;
   }
 }
 
@@ -241,11 +288,13 @@ function renderMessages(rows, append) {
 }
 
 async function loadRuns() {
+  const request = ++state.runRequest;
   try {
-    const payload = await api("/api/v1/runs", { limit: 20, status: state.failedRunsOnly ? "failed" : null });
+    const payload = await api("/api/v1/runs", { ...dateRange(), limit: 20, status: state.failedRunsOnly ? "failed" : null });
+    if (request !== state.runRequest) return;
     renderRuns(payload.data || []);
   } catch (error) {
-    $("runs-body").innerHTML = `<tr><td colspan="6">${escapeHtml(error.message)}</td></tr>`;
+    if (request === state.runRequest) $("runs-body").innerHTML = `<tr><td colspan="6">${escapeHtml(error.message)}</td></tr>`;
   }
 }
 
@@ -256,11 +305,31 @@ function renderRuns(rows) {
     return;
   }
   body.innerHTML = rows.map((row) => `<tr>
-    <td>${formatDateTime(row.started_at)}</td><td>${escapeHtml(title(row.action))}${row.collection_session ? `<br><small>${escapeHtml(title(row.collection_session))} ET</small>` : ""}</td>
+    <td><button type="button" class="text-button run-detail-button" data-run-id="${escapeHtml(row.run_id)}">${formatDateTime(row.started_at)}</button></td><td>${escapeHtml(title(row.action))}${row.collection_session ? `<br><small>${escapeHtml(title(row.collection_session))} ET</small>` : ""}</td>
     <td><span class="badge ${escapeHtml(row.status)}">${escapeHtml(title(row.status))}</span></td>
     <td>${number(row.message_count)}</td><td>${number(row.inserted_count)} / ${number(row.duplicate_count)}</td>
     <td>${duration(row.started_at, row.finished_at)}</td>
   </tr>`).join("");
+  body.querySelectorAll(".run-detail-button").forEach(button => button.addEventListener("click", () => showRunDetail(button.dataset.runId)));
+}
+
+async function showRunDetail(runId) {
+  const request = ++state.detailRequest;
+  const panel = $("run-detail");
+  panel.hidden = false;
+  panel.textContent = "Loading run detail…";
+  panel.focus();
+  try {
+    const { data } = await api(`/api/v1/runs/${encodeURIComponent(runId)}`);
+    if (request !== state.detailRequest) return;
+    panel.innerHTML = '<h3>Run detail</h3><dl class="detail-grid">' + [
+      ["Run ID", data.run_id], ["Status", data.status], ["Started", formatDateTime(data.started_at)],
+      ["Finished", formatDateTime(data.finished_at)], ["Error type", data.error_type || "None"],
+      ["Error", data.error_message || "None"], ["Sampled / new / duplicate / analyzed", `${number(data.message_count)} / ${number(data.inserted_count)} / ${number(data.duplicate_count)} / ${number(data.analyzed_count)}`],
+      ["External run ID", data.external_run_id || "—"], ["Dataset ID", data.external_dataset_id || "—"],
+      ["Retry of", data.retry_of_run_id || "—"], ["Maximum charge (not actual spend)", data.max_total_charge_usd ?? "—"],
+    ].map(([key, value]) => `<div><dt>${escapeHtml(key)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("") + '</dl>';
+  } catch (error) { if (request === state.detailRequest) panel.textContent = error.message; }
 }
 
 function drawTrendChart(rows) {

@@ -3,13 +3,16 @@
 from dataclasses import dataclass
 from datetime import date, timedelta
 from hashlib import sha256
+import json
+
+from stockpulse.sample_context import sample_adequacy
 from statistics import median
 from typing import Any, Sequence
 
 
 DETECTOR_VERSION = (
-    "1:rolling-median:lookback=28:min-history=7:min-messages=5:"
-    "volume=2:sentiment=0.35:min-topic=3:topic-share=0.25"
+    "2:bounded-sample-median:lookback=28:min-history=7:min-messages=5:"
+    "volume=2:sentiment=0.35:min-topic=3:topic-share=0.25:count-alerts=off:matched-sample-band"
 )
 
 
@@ -46,14 +49,14 @@ class AnomalyConfig:
         """Derive a stable version from every behavior-changing threshold."""
 
         return (
-            "1:rolling-median:"
+            "2:bounded-sample-median:"
             f"lookback={self.lookback_days}:"
             f"min-history={self.minimum_history_days}:"
             f"min-messages={self.minimum_current_messages}:"
             f"volume={self.volume_ratio_threshold:g}:"
             f"sentiment={self.sentiment_shift_threshold:g}"
             f":min-topic={self.minimum_topic_messages}"
-            f":topic-share={self.topic_share_shift_threshold:g}"
+            f":topic-share={self.topic_share_shift_threshold:g}:count-alerts=off:matched-sample-band"
         )
 
 
@@ -113,17 +116,35 @@ def evaluate_anomaly(
         target_date, analysis_version, config.detector_version, topic_version
     )
 
-    if len(history) < config.minimum_history_days:
+    # Compare only similarly complete samples; collection counts are not activity.
+    history = [row for row in history
+               if int(row["analyzed_count"]) >= config.minimum_current_messages
+               and sample_adequacy(int(row["analyzed_count"]))["key"]
+               == sample_adequacy(current_messages)["key"]]
+    relevant_topics = sorted(
+        [dict(row) for row in topic_metrics
+         if str(row["stat_date"]) in {str(r["stat_date"]) for r in [*history, target]}],
+        key=lambda row: (str(row["stat_date"]), str(row["topic"])),
+    )
+    # Include input revisions: changed same-day metrics become distinct snapshots.
+    fingerprint = sha256((fingerprint + json.dumps(
+        {"metrics": [*history, target], "topics": relevant_topics},
+        sort_keys=True, default=str, separators=(",", ":"),
+    )).encode("utf-8")).hexdigest()
+    insufficient_sample = current_messages < config.minimum_current_messages
+    if insufficient_sample or len(history) < config.minimum_history_days:
         return AnomalyResult(
             stat_date=target_date.isoformat(),
             analysis_version=analysis_version,
             detector_version=config.detector_version,
             topic_version=topic_version,
-            status="insufficient_history",
+            status="insufficient_sample" if insufficient_sample else "insufficient_history",
             severity="none",
             signals=(),
             explanation=(
-                f"Need {config.minimum_history_days} prior days; "
+                f"Need {config.minimum_current_messages} current messages; only {current_messages} available."
+                if insufficient_sample else
+                f"Need {config.minimum_history_days} prior days in the same sample band; "
                 f"only {len(history)} are available."
             ),
             history_days=len(history),
@@ -149,12 +170,6 @@ def evaluate_anomaly(
     )
     sentiment_shift = current_sentiment - baseline_sentiment
     signals: list[str] = []
-    if (
-        current_messages >= config.minimum_current_messages
-        and volume_ratio is not None
-        and volume_ratio >= config.volume_ratio_threshold
-    ):
-        signals.append("volume_spike")
     if (
         current_messages >= config.minimum_current_messages
         and abs(sentiment_shift) >= config.sentiment_shift_threshold
@@ -277,7 +292,7 @@ def _explain(
             f"{topic} share rose by {shift:.0%} "
             f"from {baseline_share:.0%} to {current_share:.0%}"
         )
-    return "Anomaly detected: " + "; ".join(details) + "."
+    return "Anomaly detected: " + "; ".join(details) + ". Sample counts measure collection completeness, not platform activity."
 
 
 def _find_topic_shift(
@@ -298,7 +313,8 @@ def _find_topic_shift(
             )
     current = counts.get(target_date, {})
     current_total = sum(current.values())
-    if current_total <= 0:
+    if current_total <= 0 or any(not sum(counts.get(day, {}).values()) for day in history_dates):
+        # A missing topic backfill is not evidence of zero historical topic share.
         return None
 
     strongest: tuple[str, float, float, float] | None = None

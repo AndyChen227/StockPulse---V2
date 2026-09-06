@@ -260,6 +260,9 @@ def anomaly_alert_email(
         "In plain English: " + _plain_alert_takeaway(result),
         "",
         "Evidence",
+        f"- Evaluation ID: {result.fingerprint}",
+        f"- Sample status: {sample_adequacy(result.current_messages)['label']}",
+        f"- Baseline dates: {result.baseline_start_date} through {result.baseline_end_date}",
         f"- Current sampled messages: {result.current_messages}",
         f"- Baseline sampled messages: {_number(result.baseline_messages)}",
         f"- Sample-count ratio: {_number(result.volume_ratio, suffix='x')}",
@@ -282,7 +285,11 @@ def anomaly_alert_email(
     ]
     _append_link(lines, "Dashboard", settings.dashboard_url)
     text_body = "\n".join(lines) + "\n"
-    return subject, text_body, _alert_html(settings, run_id, result)
+    html = _alert_html(settings, run_id, result)
+    evidence = (f'<p style="overflow-wrap:anywhere">Evaluation ID: {escape(result.fingerprint)}<br>'
+                f'Sample status: {escape(sample_adequacy(result.current_messages)["label"])}<br>'
+                f'Baseline: {escape(str(result.baseline_start_date))} through {escape(str(result.baseline_end_date))}</p>')
+    return subject, text_body, html.replace("</body>", evidence + "</body>")
 
 
 def failure_alert_email(
@@ -328,9 +335,9 @@ def should_send_daily_summary(settings: Settings, now: datetime) -> bool:
 
 
 def _sentiment_view(score: float) -> tuple[str, str, str]:
-    if score >= 0.2:
+    if score > 0.1:
         return "Mildly Bullish", "#22c55e", "Investor discussion leaned positive today."
-    if score <= -0.2:
+    if score < -0.1:
         return "Bearish", "#ef4444", "Investor discussion leaned negative today."
     return "Neutral", "#3b82f6", "Investor discussion was broadly balanced today."
 
@@ -361,8 +368,10 @@ def _daily_interpretation(
 def _anomaly_text(anomaly: AnomalyResult | None) -> str:
     if anomaly is None:
         return "Not evaluated for this run."
+    if anomaly.status == "insufficient_sample":
+        return "Insufficient sample: " + anomaly.explanation
     if anomaly.status == "insufficient_history":
-        return f"Building historical baseline: {anomaly.history_days} of 7 required days available."
+        return f"Building historical baseline: {anomaly.history_days} of 7 required comparable days available."
     if anomaly.status == "normal":
         return "No unusual movement detected against the recent baseline."
     return f"{anomaly.severity.title()} anomaly detected: {anomaly.explanation}"
@@ -379,7 +388,7 @@ def _shift_direction(shift: float | None) -> str:
 
 
 def _watch_next(anomaly: AnomalyResult | None, label: str) -> str:
-    if anomaly is None or anomaly.status == "insufficient_history":
+    if anomaly is None or anomaly.status in {"insufficient_history", "insufficient_sample"}:
         return (
             "Keep watching whether this tone persists as StockPulse builds a more "
             "reliable historical baseline. One day alone is not a trend."
@@ -432,8 +441,8 @@ def _daily_professional_panel(data: dict[str, Any]) -> str:
     if anomaly is None:
         baseline = "Not evaluated in this run"
         detector = "Not available"
-    elif anomaly.status == "insufficient_history":
-        baseline = f"{anomaly.history_days} prior days available; 7 required"
+    elif anomaly.status in {"insufficient_history", "insufficient_sample"}:
+        baseline = anomaly.explanation
         detector = anomaly.detector_version
     else:
         baseline = (
@@ -502,7 +511,7 @@ def _shell(preheader: str, content: str) -> str:
 def _daily_html(**data: Any) -> str:
     settings = data["settings"]
     anomaly = data["anomaly"]
-    status_color = "#f59e0b" if anomaly is None or anomaly.status == "insufficient_history" else ("#22c55e" if anomaly.status == "normal" else "#ef4444")
+    status_color = "#f59e0b" if anomaly is None or anomaly.status in {"insufficient_history", "insufficient_sample"} else ("#22c55e" if anomaly.status == "normal" else "#ef4444")
     cta = _cta(settings.dashboard_url, "View Full Dashboard →", data["tone"])
     rows = "".join(
         _metric_cell(label, value, color)

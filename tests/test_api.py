@@ -43,6 +43,28 @@ class ApiTests(unittest.TestCase):
             )
         )
 
+    def test_topic_range_is_weighted_and_forwarded(self) -> None:
+        self.repository.get_topic_daily_stats.return_value = [
+            {"topic": "Robotaxi", "message_count": 2, "average_topic_score": .5},
+            {"topic": "Robotaxi", "message_count": 1, "average_topic_score": 1},
+        ]
+        response = self.client.get("/api/v1/topics?start_date=2026-08-01&end_date=2026-08-07")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["data"][0]["message_count"], 3)
+        self.assertAlmostEqual(response.json()["data"][0]["average_score"], .6667)
+        self.assertEqual(self.repository.get_topic_daily_stats.call_args.kwargs["start_date"], "2026-08-01")
+
+    def test_anomaly_range_validation_and_evidence(self) -> None:
+        from dataclasses import asdict
+        from stockpulse.anomaly import evaluate_anomaly
+        result = evaluate_anomaly([{"stat_date": "2026-08-08", "analysis_version": "v1", "analyzed_count": 3, "sentiment_score": 0}])
+        self.repository.get_anomaly_history.return_value = [asdict(result)]
+        response = self.client.get("/api/v1/anomalies?start_date=2026-08-08&end_date=2026-08-08")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["data"][0]["sample_adequacy"]["key"], "insufficient")
+        self.assertEqual(self.repository.get_anomaly_history.call_args.kwargs["start_date"], "2026-08-08")
+        self.assertEqual(self.client.get("/api/v1/anomalies?start_date=2026-08-09&end_date=2026-08-08").status_code, 422)
+
     def test_health_has_stable_versioned_contract(self) -> None:
         response = self.client.get("/api/v1/health")
 
@@ -125,6 +147,8 @@ class ApiTests(unittest.TestCase):
             analysis_version="analysis-test-v1",
             detector_version=response.json()["meta"]["detector_version"],
             anomalies_only=True,
+            start_date=None,
+            end_date=None,
             limit=25,
         )
 

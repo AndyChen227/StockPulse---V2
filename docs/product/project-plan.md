@@ -13,6 +13,10 @@ This is the source of truth for present status, remaining priorities, and launch
 
 # English
 
+Source implementation complete: snapshot correctness, sample gating, topic variants, evidence UI and offline review tools. Deployment, true session history and human calibration remain open.
+
+> Current source note (2026-09-06): the [signal correctness update](signal-quality-correctness.md) documents the new detector/topic versions, date-range behavior, offline review workflow, validation and pending deployment. Production remains the recorded V1.1 release.
+
 ## 1. Product outcome
 
 StockPulse will be a private, explainable TSLA investor-sentiment monitor running twice each weekday on Google Cloud. The Dashboard must show what investors are discussing, how sentiment compares with history, whether the change is unusual, and which messages and topics explain it.
@@ -151,6 +155,10 @@ verification evidence is recorded in the cloud runbook.
 ---
 
 # 简体中文
+
+源码已完成快照正确性、样本门槛、话题词形、证据界面及离线复核工具；部署、真实时段历史与人工校准仍待完成。
+
+> 当前源码说明（2026-09-06）：[信号正确性更新](signal-quality-correctness.md)集中说明新版检测器／话题、日期范围、离线复核、验证和待部署事项。生产环境仍以已记录的 V1.1 发布为准。
 
 ## 1. 产品结果
 

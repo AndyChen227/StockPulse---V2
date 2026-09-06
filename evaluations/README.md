@@ -4,6 +4,8 @@
 
 ## English
 
+> Current source note (2026-09-06): the [signal correctness update](../docs/product/signal-quality-correctness.md) documents the new detector/topic versions, date-range behavior, offline review workflow, validation and pending deployment. Production remains the recorded V1.1 release.
+
 This directory contains reproducible, non-private sentiment evaluation
 artifacts. `finance_sentiment_v1.jsonl` is the published 36-example baseline.
 `finance_sentiment_v2.jsonl` contains 150 balanced examples with `topic`,
@@ -15,6 +17,8 @@ place—create a new version and document it in
 ---
 
 ## 简体中文
+
+> 当前源码说明（2026-09-06）：[信号正确性更新](../docs/product/signal-quality-correctness.md)集中说明新版检测器／话题、日期范围、离线复核、验证和待部署事项。生产环境仍以已记录的 V1.1 发布为准。
 
 本目录保存可复现且不含私人数据的情绪评估文件。
 `finance_sentiment_v1.jsonl` 是已发布的 36 条基线。

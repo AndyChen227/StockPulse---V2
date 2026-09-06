@@ -12,6 +12,10 @@
 
 # English
 
+New files: `src/stockpulse/quality_review.py` (offline reports), `tests/test_signal_quality.py` (regressions), `tests/dashboard.cjs` (browser checks), and `docs/product/signal-quality-correctness.md` (source release record).
+
+> Current source note (2026-09-06): the [signal correctness update](../product/signal-quality-correctness.md) documents the new detector/topic versions, date-range behavior, offline review workflow, validation and pending deployment. Production remains the recorded V1.1 release.
+
 ## 1. Where should I start?
 
 | Goal | Start here |
@@ -170,6 +174,10 @@ Tests mirror product boundaries, so the filename tells contributors which behavi
 ---
 
 # 简体中文
+
+新增文件：`src/stockpulse/quality_review.py`（离线报告）、`tests/test_signal_quality.py`（回归）、`tests/dashboard.cjs`（浏览器检查）、`docs/product/signal-quality-correctness.md`（源码发布记录）。
+
+> 当前源码说明（2026-09-06）：[信号正确性更新](../product/signal-quality-correctness.md)集中说明新版检测器／话题、日期范围、离线复核、验证和待部署事项。生产环境仍以已记录的 V1.1 发布为准。
 
 ## 1. 我应该从哪里开始？
 

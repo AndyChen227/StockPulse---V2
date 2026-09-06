@@ -400,6 +400,8 @@ class PostgresRepository:
         analysis_version: str | None = None,
         detector_version: str | None = None,
         anomalies_only: bool = False,
+        start_date: str | None = None,
+        end_date: str | None = None,
         limit: int = 100,
     ) -> list[dict[str, Any]]:
         if limit <= 0 or limit > 500:
@@ -414,10 +416,17 @@ class PostgresRepository:
             params.append(detector_version)
         if anomalies_only:
             filters.append("status = 'anomaly'")
+        _validate_dates(start_date, end_date, "Anomaly history")
+        if start_date:
+            filters.append("stat_date >= %s::date")
+            params.append(start_date)
+        if end_date:
+            filters.append("stat_date <= %s::date")
+            params.append(end_date)
         params.append(limit)
         rows = self._rows(
             f"""SELECT * FROM anomaly_results WHERE {' AND '.join(filters)}
-                ORDER BY stat_date DESC, created_at DESC LIMIT %s""",
+                ORDER BY stat_date DESC, created_at DESC, fingerprint DESC LIMIT %s""",
             tuple(params),
         )
         for row in rows:
@@ -560,7 +569,7 @@ class PostgresRepository:
             raise ValueError("Representative candidate limit must be between 1 and 500.")
         rows = self._rows(
             """SELECT m.message_id,m.body,mt.topic,mt.score AS topic_score,
-                      m.ai_sentiment,m.ai_confidence,m.user_followers,m.created_at,m.url
+                      m.ai_sentiment,m.ai_confidence,m.user_followers,m.created_at,m.url,m.username
                FROM message_topics mt JOIN messages m ON m.message_id=mt.message_id
                WHERE mt.topic=%s AND mt.topic_version=%s
                ORDER BY m.created_at DESC,m.message_id DESC LIMIT %s""",
@@ -569,7 +578,7 @@ class PostgresRepository:
         return [RepresentativeMessage(
             int(r["message_id"]), r["body"], r["topic"], float(r["topic_score"]),
             r["ai_sentiment"], float(r["ai_confidence"]), r["user_followers"],
-            r["created_at"], r["url"]
+            r["created_at"], r["url"], r["username"]
         ) for r in rows]
 
     @staticmethod

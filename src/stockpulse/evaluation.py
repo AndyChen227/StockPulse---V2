@@ -233,7 +233,7 @@ def build_parser() -> ArgumentParser:
         type=Path,
         default=Path("evaluations/finance_sentiment_v2.jsonl"),
     )
-    parser.add_argument("--split", choices=("all", "development", "held_out"), default="all")
+    parser.add_argument("--split", choices=("all", "development", "held_out"), default=None)
     parser.add_argument("--json-output", type=Path)
     parser.add_argument("--model", default=DEFAULT_MODEL_NAME)
     parser.add_argument("--revision", default=DEFAULT_MODEL_REVISION)
@@ -248,6 +248,8 @@ def build_parser() -> ArgumentParser:
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     examples = load_evaluation_set(args.dataset)
+    if args.split is None:
+        args.split = "development" if any(example.split for example in examples) else "all"
     if args.split != "all":
         examples = [example for example in examples if example.split == args.split]
         if not examples:

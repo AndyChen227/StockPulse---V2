@@ -6,6 +6,8 @@
 
 # English
 
+> Current source note (2026-09-06): the [signal correctness update](../product/signal-quality-correctness.md) documents the new detector/topic versions, date-range behavior, offline review workflow, validation and pending deployment. Production remains the recorded V1.1 release.
+
 - Status: Accepted and implemented in V1 production
 - Date: 2026-08-16
 - Scope: First Google Cloud release
@@ -141,6 +143,8 @@ Re-evaluate this decision if:
 ---
 
 # 简体中文
+
+> 当前源码说明（2026-09-06）：[信号正确性更新](../product/signal-quality-correctness.md)集中说明新版检测器／话题、日期范围、离线复核、验证和待部署事项。生产环境仍以已记录的 V1.1 发布为准。
 
 - 状态：已接受，并已在 V1 生产环境实现
 - 日期：2026-08-16

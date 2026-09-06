@@ -86,7 +86,7 @@ class TopicTests(unittest.TestCase):
     ) -> RepresentativeMessage:
         return RepresentativeMessage(
             message_id=message_id,
-            body="test",
+            body=f"test message {message_id}",
             topic=topic,
             topic_score=topic_score,
             ai_sentiment="Bullish",
