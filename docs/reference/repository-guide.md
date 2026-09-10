@@ -27,6 +27,7 @@
 | Change containers | [`containers/`](../../containers/) |
 | Change dependencies or the environment template | [`config/`](../../config/) |
 | Change Google Cloud deployment | [`deploy/`](../../deploy/) and [Google Cloud runbook](../operations/google-cloud-runbook.md) |
+| Change the planned AWS deployment | [`deploy/aws/`](../../deploy/aws/) and [AWS deployment decision](../decisions/0002-parallel-aws-deployment.md) |
 | Add or fix tests | [`tests/`](../../tests/) |
 | Review project decisions and progress | [documentation center](../README.md) |
 
@@ -54,7 +55,7 @@ root. Docker builds therefore use an explicit `--file` path.
 | `config/` | Safe environment template and grouped dependency sets | [`config/README.md`](../../config/README.md) |
 | `containers/` | Dashboard service and AI pipeline Job Docker definitions | [`containers/README.md`](../../containers/README.md) |
 | `data/` | Ignored local runtime database and raw snapshots | [`data/README.md`](../../data/README.md) |
-| `deploy/` | Offline-reviewed Cloud Run, Job, and Scheduler deployment contracts | [`deploy/README.md`](../../deploy/README.md) |
+| `deploy/` | Offline-reviewed Google Cloud contracts and the isolated AWS deployment target | [`deploy/README.md`](../../deploy/README.md) |
 | `docs/` | Product, architecture, analysis, and operations knowledge base | [`docs/README.md`](../README.md) |
 | `evaluations/` | Reproducible sentiment benchmark input and result artifacts | [`evaluations/README.md`](../../evaluations/README.md) |
 | `src/` | Installable application source tree | [`src/README.md`](../../src/README.md) |
@@ -113,6 +114,7 @@ Tests mirror product boundaries, so the filename tells contributors which behavi
 | `test_main.py` | CLI routing and mutually exclusive command behavior |
 | `test_container_contract.py` | Service and Job Dockerfile safety and runtime contracts |
 | `test_deployment.py` | Offline renderer validation, schedules, secrets, and manifest output |
+| `test_aws_deployment.py` | AWS approval, schedule, retry, secret-placeholder, and collection-cost boundaries |
 | `test_repository_layout.py` | Root organization, documentation categories, and internal Markdown-link integrity |
 
 ## 6. Deployment file map
@@ -124,6 +126,11 @@ Tests mirror product boundaries, so the filename tells contributors which behavi
 | `deploy/render.py` | Offline validation and rendering; never calls Google Cloud |
 | `deploy/service.yaml.tmpl` | Private Cloud Run Dashboard/API service template |
 | `deploy/job.yaml.tmpl` | Single-task, no-retry pipeline Job template |
+| `deploy/aws/README.md` | Parallel AWS scope, service mapping, safety gates, and delivery order |
+| `deploy/aws/config.example.json` | Non-secret AWS input shape with collection and schedules disabled |
+| `deploy/aws/network.yaml` | CloudFormation VPC, subnet, routing, and security-group foundation |
+| `deploy/aws/database.yaml` | CloudFormation private encrypted PostgreSQL RDS instance and managed master secret |
+| `docs/operations/aws-deployment-runbook.md` | AWS live-resource checkpoint, continuation procedure, validation, and recovery source of truth |
 | `containers/service.Dockerfile` | Lightweight Dashboard/API service image |
 | `containers/job.Dockerfile` | Pinned-model pipeline Job image |
 | `config/env.example` | Safe environment-variable template with no credentials |
@@ -186,6 +193,7 @@ Tests mirror product boundaries, so the filename tells contributors which behavi
 | 修改容器 | [`containers/`](../../containers/) |
 | 修改依赖或环境模板 | [`config/`](../../config/) |
 | 修改 Google Cloud 部署 | [`deploy/`](../../deploy/) 与[上线运行手册](../operations/google-cloud-runbook.md) |
+| 修改计划中的 AWS 部署 | [`deploy/aws/`](../../deploy/aws/) 与 [AWS 部署决策](../decisions/0002-parallel-aws-deployment.md) |
 | 增加或修复测试 | [`tests/`](../../tests/) |
 | 查看项目决策和进度 | [文档中心](../README.md) |
 
@@ -212,7 +220,7 @@ Tests mirror product boundaries, so the filename tells contributors which behavi
 | `config/` | 安全环境模板与分类依赖集合 | [`config/README.md`](../../config/README.md) |
 | `containers/` | Dashboard 服务与 AI 流水线 Job 的 Docker 定义 | [`containers/README.md`](../../containers/README.md) |
 | `data/` | 被忽略的本地数据库与原始快照 | [`data/README.md`](../../data/README.md) |
-| `deploy/` | 离线审查的 Cloud Run、Job 与 Scheduler 契约 | [`deploy/README.md`](../../deploy/README.md) |
+| `deploy/` | 离线审查的 Google Cloud 契约与隔离的 AWS 部署目标 | [`deploy/README.md`](../../deploy/README.md) |
 | `docs/` | 产品、架构、分析与运维知识库 | [`docs/README.md`](../README.md) |
 | `evaluations/` | 可复现的情绪评估输入和结果 | [`evaluations/README.md`](../../evaluations/README.md) |
 | `src/` | 可安装的应用源代码 | [`src/README.md`](../../src/README.md) |
@@ -271,6 +279,7 @@ Tests mirror product boundaries, so the filename tells contributors which behavi
 | `test_main.py` | CLI 路由和互斥命令行为 |
 | `test_container_contract.py` | 服务与 Job Dockerfile 安全和运行契约 |
 | `test_deployment.py` | 离线渲染器、计划、Secret 和 Manifest 输出 |
+| `test_aws_deployment.py` | AWS 审批、计划、重试、Secret 占位符和采集成本边界 |
 | `test_repository_layout.py` | 根目录、双语文档契约、文档分类和 Markdown 链接完整性 |
 
 ## 6. 部署文件地图
@@ -282,6 +291,11 @@ Tests mirror product boundaries, so the filename tells contributors which behavi
 | `deploy/render.py` | 完全离线的校验与渲染；从不调用 Google Cloud |
 | `deploy/service.yaml.tmpl` | 私有 Cloud Run Dashboard/API 服务模板 |
 | `deploy/job.yaml.tmpl` | 单任务、不自动重试的流水线 Job 模板 |
+| `deploy/aws/README.md` | 并行 AWS 范围、服务映射、安全门槛和交付顺序 |
+| `deploy/aws/config.example.json` | 默认禁用采集与计划的无 Secret AWS 输入结构 |
+| `deploy/aws/network.yaml` | CloudFormation VPC、子网、路由和 Security Group 基础 |
+| `deploy/aws/database.yaml` | CloudFormation 私有加密 PostgreSQL RDS 实例与托管主 Secret |
+| `docs/operations/aws-deployment-runbook.md` | AWS 真实资源检查点、续作流程、验证与恢复事实来源 |
 | `containers/service.Dockerfile` | 轻量 Dashboard/API 服务镜像 |
 | `containers/job.Dockerfile` | 固定模型流水线 Job 镜像 |
 | `config/env.example` | 不含凭证的安全环境变量模板 |

@@ -1,0 +1,29 @@
+{
+  "approval_recorded": false,
+  "collection_enabled": false,
+  "aws_region": "us-west-2",
+  "environment_name": "portfolio",
+  "resource_prefix": "stockpulse",
+  "dashboard_image_digest": "sha256:REPLACE_WITH_IMMUTABLE_DIGEST",
+  "pipeline_image_digest": "sha256:REPLACE_WITH_IMMUTABLE_DIGEST",
+  "database": {
+    "engine": "postgres",
+    "major_version": "17",
+    "multi_az": false,
+    "deletion_protection": true,
+    "backup_retention_days": 1
+  },
+  "pipeline": {
+    "maximum_items": 5,
+    "maximum_actor_cost_usd": "0.05",
+    "automatic_retries": 0,
+    "schedules_enabled": false,
+    "timezone": "America/New_York",
+    "premarket_time": "09:15",
+    "afterhours_time": "18:00"
+  },
+  "secret_names": {
+    "database_url": "REPLACE_WITH_SECRET_NAME",
+    "apify_token": "REPLACE_WITH_SECRET_NAME"
+  }
+}
