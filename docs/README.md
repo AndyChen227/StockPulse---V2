@@ -42,7 +42,6 @@ The documentation is grouped by the question a reader is trying to answer. Start
 | [`operations/google-cloud-runbook.md`](operations/google-cloud-runbook.md) | Gives the approved provisioning, cost, IAM, backup, deployment, validation, and rollback sequence. |
 | [`reference/repository-guide.md`](reference/repository-guide.md) | Maps every runtime, test, deployment, evaluation, and documentation file to its responsibility. |
 | [`decisions/0001-cloud-datastore.md`](decisions/0001-cloud-datastore.md) | Records why Cloud SQL for PostgreSQL was selected as the production source of truth. |
-| [`decisions/0002-parallel-aws-deployment.md`](decisions/0002-parallel-aws-deployment.md) | Records the same-repository, single-collector boundary for the parallel AWS deployment. |
 
 ### Documentation rules
 
@@ -92,7 +91,6 @@ The documentation is grouped by the question a reader is trying to answer. Start
 | [`operations/google-cloud-runbook.md`](operations/google-cloud-runbook.md) | 给出已批准的资源、成本、IAM、备份、部署、验证和回滚顺序。 |
 | [`reference/repository-guide.md`](reference/repository-guide.md) | 把每个运行、测试、部署、评估和文档文件映射到对应职责。 |
 | [`decisions/0001-cloud-datastore.md`](decisions/0001-cloud-datastore.md) | 记录选择 Cloud SQL for PostgreSQL 作为生产事实来源的原因。 |
-| [`decisions/0002-parallel-aws-deployment.md`](decisions/0002-parallel-aws-deployment.md) | 记录并行 AWS 部署使用同一仓库并坚持单一采集方的边界。 |
 
 ### 文档维护规则
 

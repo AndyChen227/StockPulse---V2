@@ -10,9 +10,6 @@ These files prepare the first Google Cloud release without creating or changing
 any cloud resource. They follow the official Cloud Run service and Job YAML
 schemas and the Cloud Scheduler Jobs API trigger pattern.
 
-The parallel AWS deployment is being developed in [`aws/`](aws/). Its checked-in
-configuration remains offline and keeps paid collection disabled by default.
-
 > Production status — 2026-08-21: the Dashboard, Pipeline v3, Gmail
 > notifications, and both no-retry weekday Scheduler triggers are live and
 > production-validated with Cloud SQL. These templates remain the reviewed
@@ -97,9 +94,6 @@ Scheduler enablement.
 这些文件用于准备首个 Google Cloud 版本，但本身不会创建或修改任何云资源。
 它们遵循官方 Cloud Run 服务、Cloud Run Job YAML 模式和 Cloud Scheduler
 触发 Cloud Run Jobs API 的方式。
-
-并行 AWS 部署位于 [`aws/`](aws/)。受 Git 跟踪的 AWS 配置保持离线，并默认
-禁用付费采集。
 
 > 生产状态（2026-08-21）：Dashboard、Pipeline v3、Gmail 通知和两个不自动
 > 重试的工作日 Scheduler 已上线，并与 Cloud SQL 一起通过生产验证。这些模板
