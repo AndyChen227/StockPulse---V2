@@ -4,7 +4,7 @@
 
 > Snapshot: 2026-08-28
 >
-> Repository: [AndyChen227/StockPulse---V2](https://github.com/AndyChen227/StockPulse---V2)
+> Repository: [AndyChen227/StockPulse](https://github.com/AndyChen227/StockPulse)
 >
 > Scope: merged work through pull request #34, V1 production acceptance, operational follow-up, and the V1.1 bounded-sample clarity update
 >
@@ -58,44 +58,44 @@ restore drill is the documented exception: the 2026-08-21 attempt received HTTP
 
 | PR | Milestone | Delivered outcome |
 |---:|---|---|
-| [#1](https://github.com/AndyChen227/StockPulse---V2/pull/1) | Python foundation | Package layout, configuration, SQLite storage, CLI foundation, tests, and Python CI |
-| [#2](https://github.com/AndyChen227/StockPulse---V2/pull/2) | Collection | Cost-capped Apify collection, validation, raw snapshots, deduplication, and explicit paid-action boundary |
-| [#3](https://github.com/AndyChen227/StockPulse---V2/pull/3) | Sentiment | Local AI sentiment adapter, confidence metadata, versioned analysis, and safe reanalysis |
-| [#4](https://github.com/AndyChen227/StockPulse---V2/pull/4) | Product direction | Dashboard requirements, Google Cloud destination, staged delivery plan, and documentation policy |
-| [#5](https://github.com/AndyChen227/StockPulse---V2/pull/5) | Operational history | Durable collection/analysis run records and daily metrics |
-| [#6](https://github.com/AndyChen227/StockPulse---V2/pull/6) | Storage contracts | Schema versions, stricter validation, retry relationships, partial status, external IDs, and repository abstraction |
-| [#7](https://github.com/AndyChen227/StockPulse---V2/pull/7) | Evaluation baseline | Reproducible 36-example finance-direction benchmark and baseline metrics |
-| [#8](https://github.com/AndyChen227/StockPulse---V2/pull/8) | Model comparison | FinBERT candidate comparison; retained the pinned Twitter-RoBERTa adapter based on tracked results |
-| [#9](https://github.com/AndyChen227/StockPulse---V2/pull/9) | Topic analysis | Versioned, explainable, multi-label TSLA taxonomy and representative-message ranking |
-| [#10](https://github.com/AndyChen227/StockPulse---V2/pull/10) | Topic history | Daily topic counts, sentiment breakdowns, strength, confidence, and date filtering |
-| [#11](https://github.com/AndyChen227/StockPulse---V2/pull/11) | Anomaly baseline | Versioned 28-day rolling-median detector with minimum-history and minimum-volume safeguards |
-| [#12](https://github.com/AndyChen227/StockPulse---V2/pull/12) | Topic-shift evidence | Added topic-share changes and representative evidence to anomaly explanations |
-| [#13](https://github.com/AndyChen227/StockPulse---V2/pull/13) | Dashboard API | Health, readiness, overview, metrics, topics, anomalies, and run-history read endpoints |
-| [#14](https://github.com/AndyChen227/StockPulse---V2/pull/14) | Message explorer API | Cursor pagination, search, filters, source links, AI metadata, and topic assignments |
-| [#15](https://github.com/AndyChen227/StockPulse---V2/pull/15) | API completion | Stable envelopes, validation errors, run detail, pagination boundaries, and read-contract tests |
-| [#16](https://github.com/AndyChen227/StockPulse---V2/pull/16) | Initial Dashboard | Responsive overview, trends, messages, run history, and explicit loading/empty/error states |
-| [#17](https://github.com/AndyChen227/StockPulse---V2/pull/17) | Visual refinement | Wider responsive layout, improved visual hierarchy, updated color system, and motion with reduced-motion support |
-| [#18](https://github.com/AndyChen227/StockPulse---V2/pull/18) | Service container | Cloud Run-compatible Dashboard/API image, health behavior, non-root runtime, and CI smoke test |
-| [#19](https://github.com/AndyChen227/StockPulse---V2/pull/19) | PostgreSQL foundation | Cloud SQL choice, secret configuration, bounded pool, and ordered PostgreSQL schema migrations |
-| [#20](https://github.com/AndyChen227/StockPulse---V2/pull/20) | PostgreSQL reads | Dashboard repository reads implemented for PostgreSQL with shared behavior contracts |
-| [#21](https://github.com/AndyChen227/StockPulse---V2/pull/21) | PostgreSQL writes | Transactional message, run, analysis, topic, metric, and anomaly writes |
-| [#22](https://github.com/AndyChen227/StockPulse---V2/pull/22) | Production image | Service container includes the PostgreSQL runtime and validates production database configuration |
-| [#23](https://github.com/AndyChen227/StockPulse---V2/pull/23) | Data migration | Previewable, idempotent SQLite-to-PostgreSQL migration with retry links and source-key verification |
-| [#24](https://github.com/AndyChen227/StockPulse---V2/pull/24) | Guarded actions | Bounded collection request contract, confirmation semantics, idempotency boundary, and disabled-by-default behavior |
-| [#25](https://github.com/AndyChen227/StockPulse---V2/pull/25) | Launch architecture | Pre-cloud runbook covering region, IAP, IAM, Cloud SQL, cost, backups, rollout, rollback, and free-credit cautions |
-| [#26](https://github.com/AndyChen227/StockPulse---V2/pull/26) | Daily pipeline Job | One idempotent collect-to-anomaly command and separate pinned-model Job image |
-| [#27](https://github.com/AndyChen227/StockPulse---V2/pull/27) | Production preflight | Service/Job configuration validation with credential-safe diagnostics and local SQLite compatibility |
-| [#28](https://github.com/AndyChen227/StockPulse---V2/pull/28) | Deployment contracts | Reviewed Cloud Run service/Job templates, offline renderer, immutable digests, numeric secrets, checksums, and approval gate |
-| [#29](https://github.com/AndyChen227/StockPulse---V2/pull/29) | Twice-daily schedule | Separate no-retry weekday Scheduler contracts for 09:15 and 18:00 `America/New_York` |
-| [#30](https://github.com/AndyChen227/StockPulse---V2/pull/30) | Documentation refresh | Rebuilt the English-first bilingual README, project plan, history, and documentation index |
-| [#31](https://github.com/AndyChen227/StockPulse---V2/pull/31) | Repository navigation | Added the repository file map and local directory guides; the later layout correction removes the conflicting `.github/README.md` |
-| [#32](https://github.com/AndyChen227/StockPulse---V2/pull/32) | Repository organization | Restored the product README, grouped configuration and container files, updated every runtime reference, and added layout regression tests |
-| [#33](https://github.com/AndyChen227/StockPulse---V2/pull/33) | Documentation organization | Organized documentation by product, architecture, analysis, operations, reference, and decision domains |
-| [#34](https://github.com/AndyChen227/StockPulse---V2/pull/34) | Dashboard redesign | Delivered the TSLA telemetry-inspired production Dashboard visual system |
-| [`48bfb15`](https://github.com/AndyChen227/StockPulse---V2/commit/48bfb15) | Production deployment record | Recorded the live Dashboard, deployed Google Cloud foundation, skipped SQLite migration, and remaining Job/Scheduler work |
-| [`762d487`](https://github.com/AndyChen227/StockPulse---V2/commit/762d487) | V1 production acceptance | Recorded Pipeline v3, Gmail and Scheduler validation, compatible Dashboard release, immutable artifacts, backup evidence, and the transient readiness incident |
-| [`e3986e9`](https://github.com/AndyChen227/StockPulse---V2/commit/e3986e9) | Operational follow-up | Recorded the independent Cloud Monitoring failure alert and the explicitly deferred isolated restore drill |
-| [`fde13dc`](https://github.com/AndyChen227/StockPulse---V2/commit/fde13dc4e3a2451d31ebdde6f00710051de95891) | V1.1 bounded-sample clarity | Added honest sample-status labels, Morning/Evening session context, bounded-sample Dashboard and email wording, and material-state anomaly notification deduplication without new collection cost |
+| [#1](https://github.com/AndyChen227/StockPulse/pull/1) | Python foundation | Package layout, configuration, SQLite storage, CLI foundation, tests, and Python CI |
+| [#2](https://github.com/AndyChen227/StockPulse/pull/2) | Collection | Cost-capped Apify collection, validation, raw snapshots, deduplication, and explicit paid-action boundary |
+| [#3](https://github.com/AndyChen227/StockPulse/pull/3) | Sentiment | Local AI sentiment adapter, confidence metadata, versioned analysis, and safe reanalysis |
+| [#4](https://github.com/AndyChen227/StockPulse/pull/4) | Product direction | Dashboard requirements, Google Cloud destination, staged delivery plan, and documentation policy |
+| [#5](https://github.com/AndyChen227/StockPulse/pull/5) | Operational history | Durable collection/analysis run records and daily metrics |
+| [#6](https://github.com/AndyChen227/StockPulse/pull/6) | Storage contracts | Schema versions, stricter validation, retry relationships, partial status, external IDs, and repository abstraction |
+| [#7](https://github.com/AndyChen227/StockPulse/pull/7) | Evaluation baseline | Reproducible 36-example finance-direction benchmark and baseline metrics |
+| [#8](https://github.com/AndyChen227/StockPulse/pull/8) | Model comparison | FinBERT candidate comparison; retained the pinned Twitter-RoBERTa adapter based on tracked results |
+| [#9](https://github.com/AndyChen227/StockPulse/pull/9) | Topic analysis | Versioned, explainable, multi-label TSLA taxonomy and representative-message ranking |
+| [#10](https://github.com/AndyChen227/StockPulse/pull/10) | Topic history | Daily topic counts, sentiment breakdowns, strength, confidence, and date filtering |
+| [#11](https://github.com/AndyChen227/StockPulse/pull/11) | Anomaly baseline | Versioned 28-day rolling-median detector with minimum-history and minimum-volume safeguards |
+| [#12](https://github.com/AndyChen227/StockPulse/pull/12) | Topic-shift evidence | Added topic-share changes and representative evidence to anomaly explanations |
+| [#13](https://github.com/AndyChen227/StockPulse/pull/13) | Dashboard API | Health, readiness, overview, metrics, topics, anomalies, and run-history read endpoints |
+| [#14](https://github.com/AndyChen227/StockPulse/pull/14) | Message explorer API | Cursor pagination, search, filters, source links, AI metadata, and topic assignments |
+| [#15](https://github.com/AndyChen227/StockPulse/pull/15) | API completion | Stable envelopes, validation errors, run detail, pagination boundaries, and read-contract tests |
+| [#16](https://github.com/AndyChen227/StockPulse/pull/16) | Initial Dashboard | Responsive overview, trends, messages, run history, and explicit loading/empty/error states |
+| [#17](https://github.com/AndyChen227/StockPulse/pull/17) | Visual refinement | Wider responsive layout, improved visual hierarchy, updated color system, and motion with reduced-motion support |
+| [#18](https://github.com/AndyChen227/StockPulse/pull/18) | Service container | Cloud Run-compatible Dashboard/API image, health behavior, non-root runtime, and CI smoke test |
+| [#19](https://github.com/AndyChen227/StockPulse/pull/19) | PostgreSQL foundation | Cloud SQL choice, secret configuration, bounded pool, and ordered PostgreSQL schema migrations |
+| [#20](https://github.com/AndyChen227/StockPulse/pull/20) | PostgreSQL reads | Dashboard repository reads implemented for PostgreSQL with shared behavior contracts |
+| [#21](https://github.com/AndyChen227/StockPulse/pull/21) | PostgreSQL writes | Transactional message, run, analysis, topic, metric, and anomaly writes |
+| [#22](https://github.com/AndyChen227/StockPulse/pull/22) | Production image | Service container includes the PostgreSQL runtime and validates production database configuration |
+| [#23](https://github.com/AndyChen227/StockPulse/pull/23) | Data migration | Previewable, idempotent SQLite-to-PostgreSQL migration with retry links and source-key verification |
+| [#24](https://github.com/AndyChen227/StockPulse/pull/24) | Guarded actions | Bounded collection request contract, confirmation semantics, idempotency boundary, and disabled-by-default behavior |
+| [#25](https://github.com/AndyChen227/StockPulse/pull/25) | Launch architecture | Pre-cloud runbook covering region, IAP, IAM, Cloud SQL, cost, backups, rollout, rollback, and free-credit cautions |
+| [#26](https://github.com/AndyChen227/StockPulse/pull/26) | Daily pipeline Job | One idempotent collect-to-anomaly command and separate pinned-model Job image |
+| [#27](https://github.com/AndyChen227/StockPulse/pull/27) | Production preflight | Service/Job configuration validation with credential-safe diagnostics and local SQLite compatibility |
+| [#28](https://github.com/AndyChen227/StockPulse/pull/28) | Deployment contracts | Reviewed Cloud Run service/Job templates, offline renderer, immutable digests, numeric secrets, checksums, and approval gate |
+| [#29](https://github.com/AndyChen227/StockPulse/pull/29) | Twice-daily schedule | Separate no-retry weekday Scheduler contracts for 09:15 and 18:00 `America/New_York` |
+| [#30](https://github.com/AndyChen227/StockPulse/pull/30) | Documentation refresh | Rebuilt the English-first bilingual README, project plan, history, and documentation index |
+| [#31](https://github.com/AndyChen227/StockPulse/pull/31) | Repository navigation | Added the repository file map and local directory guides; the later layout correction removes the conflicting `.github/README.md` |
+| [#32](https://github.com/AndyChen227/StockPulse/pull/32) | Repository organization | Restored the product README, grouped configuration and container files, updated every runtime reference, and added layout regression tests |
+| [#33](https://github.com/AndyChen227/StockPulse/pull/33) | Documentation organization | Organized documentation by product, architecture, analysis, operations, reference, and decision domains |
+| [#34](https://github.com/AndyChen227/StockPulse/pull/34) | Dashboard redesign | Delivered the TSLA telemetry-inspired production Dashboard visual system |
+| [`48bfb15`](https://github.com/AndyChen227/StockPulse/commit/48bfb15) | Production deployment record | Recorded the live Dashboard, deployed Google Cloud foundation, skipped SQLite migration, and remaining Job/Scheduler work |
+| [`762d487`](https://github.com/AndyChen227/StockPulse/commit/762d487) | V1 production acceptance | Recorded Pipeline v3, Gmail and Scheduler validation, compatible Dashboard release, immutable artifacts, backup evidence, and the transient readiness incident |
+| [`e3986e9`](https://github.com/AndyChen227/StockPulse/commit/e3986e9) | Operational follow-up | Recorded the independent Cloud Monitoring failure alert and the explicitly deferred isolated restore drill |
+| [`fde13dc`](https://github.com/AndyChen227/StockPulse/commit/fde13dc4e3a2451d31ebdde6f00710051de95891) | V1.1 bounded-sample clarity | Added honest sample-status labels, Morning/Evening session context, bounded-sample Dashboard and email wording, and material-state anomaly notification deduplication without new collection cost |
 
 ## 4. End-to-end behavior today
 
@@ -301,44 +301,44 @@ StockPulse 最初是一个小型 TSLA 情绪实验，现在已经发展为正在
 
 | PR | 里程碑 | 交付成果 |
 |---:|---|---|
-| [#1](https://github.com/AndyChen227/StockPulse---V2/pull/1) | Python 基础 | 包结构、配置、SQLite、CLI、测试和 Python CI |
-| [#2](https://github.com/AndyChen227/StockPulse---V2/pull/2) | 数据采集 | 带成本上限的 Apify 采集、校验、原始快照、去重和明确付费边界 |
-| [#3](https://github.com/AndyChen227/StockPulse---V2/pull/3) | 情绪分析 | 本地 AI 适配器、置信度、版本化分析和安全重分析 |
-| [#4](https://github.com/AndyChen227/StockPulse---V2/pull/4) | 产品方向 | Dashboard 要求、Google Cloud 目标、分阶段计划和文档规则 |
-| [#5](https://github.com/AndyChen227/StockPulse---V2/pull/5) | 运行历史 | 持久化采集/分析运行记录与每日指标 |
-| [#6](https://github.com/AndyChen227/StockPulse---V2/pull/6) | 存储契约 | 模式版本、严格校验、重试关系、部分成功状态、外部 ID 和仓库抽象 |
-| [#7](https://github.com/AndyChen227/StockPulse---V2/pull/7) | 评估基线 | 可复现的 36 条金融方向基准和基线指标 |
-| [#8](https://github.com/AndyChen227/StockPulse---V2/pull/8) | 模型对比 | 对比 FinBERT；依据记录结果保留固定版本 Twitter-RoBERTa |
-| [#9](https://github.com/AndyChen227/StockPulse---V2/pull/9) | 话题分析 | 版本化、可解释、多标签 TSLA 话题体系和代表消息排序 |
-| [#10](https://github.com/AndyChen227/StockPulse---V2/pull/10) | 话题历史 | 每日话题数量、情绪分布、强度、置信度和日期筛选 |
-| [#11](https://github.com/AndyChen227/StockPulse---V2/pull/11) | 异常基线 | 28 天滚动中位数检测器，包含最少历史和最少讨论量保护 |
-| [#12](https://github.com/AndyChen227/StockPulse---V2/pull/12) | 话题变化证据 | 在异常解释中加入话题占比变化和代表消息证据 |
-| [#13](https://github.com/AndyChen227/StockPulse---V2/pull/13) | Dashboard API | 健康、就绪、概览、指标、话题、异常和运行历史接口 |
-| [#14](https://github.com/AndyChen227/StockPulse---V2/pull/14) | 消息浏览 API | 游标分页、搜索、筛选、来源链接、AI 元数据和话题分配 |
-| [#15](https://github.com/AndyChen227/StockPulse---V2/pull/15) | API 完成 | 稳定封装、校验错误、运行详情、分页边界和契约测试 |
-| [#16](https://github.com/AndyChen227/StockPulse---V2/pull/16) | 初始 Dashboard | 响应式概览、趋势、消息、运行历史及加载/空数据/错误状态 |
-| [#17](https://github.com/AndyChen227/StockPulse---V2/pull/17) | 视觉优化 | 更宽的响应式布局、视觉层次、新配色和兼容减少动态效果的动画 |
-| [#18](https://github.com/AndyChen227/StockPulse---V2/pull/18) | 服务容器 | Cloud Run 兼容镜像、健康行为、非 root 运行和 CI 冒烟测试 |
-| [#19](https://github.com/AndyChen227/StockPulse---V2/pull/19) | PostgreSQL 基础 | Cloud SQL 决策、Secret 配置、受控连接池和有序模式迁移 |
-| [#20](https://github.com/AndyChen227/StockPulse---V2/pull/20) | PostgreSQL 读取 | Dashboard 所需 PostgreSQL 读取及共享行为契约 |
-| [#21](https://github.com/AndyChen227/StockPulse---V2/pull/21) | PostgreSQL 写入 | 消息、运行、分析、话题、指标和异常的事务写入 |
-| [#22](https://github.com/AndyChen227/StockPulse---V2/pull/22) | 生产镜像 | 服务容器加入 PostgreSQL 运行时并验证生产数据库配置 |
-| [#23](https://github.com/AndyChen227/StockPulse---V2/pull/23) | 数据迁移 | 可预览、幂等的 SQLite 到 PostgreSQL 迁移，恢复重试关系并校验源键 |
-| [#24](https://github.com/AndyChen227/StockPulse---V2/pull/24) | 受保护操作 | 有界采集请求、确认语义、幂等边界和默认禁用行为 |
-| [#25](https://github.com/AndyChen227/StockPulse---V2/pull/25) | 上线架构 | 区域、IAP、IAM、Cloud SQL、成本、备份、发布、回滚和赠金额度说明 |
-| [#26](https://github.com/AndyChen227/StockPulse---V2/pull/26) | 每日流水线 Job | 从采集到异常检测的幂等命令和独立固定模型 Job 镜像 |
-| [#27](https://github.com/AndyChen227/StockPulse---V2/pull/27) | 生产预检 | 服务/Job 配置校验、安全诊断，并保持本地 SQLite 兼容 |
-| [#28](https://github.com/AndyChen227/StockPulse---V2/pull/28) | 部署契约 | Cloud Run 模板、离线渲染、不可变摘要、数字 Secret、校验和与批准门槛 |
-| [#29](https://github.com/AndyChen227/StockPulse---V2/pull/29) | 每日两次计划 | 工作日美东 09:15 与 18:00 两个独立、不重试的 Scheduler 契约 |
-| [#30](https://github.com/AndyChen227/StockPulse---V2/pull/30) | 文档更新 | 重建英语在前的双语 README、项目计划、项目历程和文档导航 |
-| [#31](https://github.com/AndyChen227/StockPulse---V2/pull/31) | 仓库导航 | 增加文件地图和目录说明；后续布局修复会删除冲突的 `.github/README.md` |
-| [#32](https://github.com/AndyChen227/StockPulse---V2/pull/32) | 仓库整理 | 恢复产品 README，归类配置与容器文件，更新所有运行引用，并加入布局回归测试 |
-| [#33](https://github.com/AndyChen227/StockPulse---V2/pull/33) | 文档整理 | 按产品、架构、分析、运维、参考和决策领域整理文档 |
-| [#34](https://github.com/AndyChen227/StockPulse---V2/pull/34) | Dashboard 重构 | 交付 TSLA 遥测风格的生产 Dashboard 视觉系统 |
-| [`48bfb15`](https://github.com/AndyChen227/StockPulse---V2/commit/48bfb15) | 生产部署记录 | 记录已上线 Dashboard、Google Cloud 基础设施、跳过的 SQLite 迁移和待完成的 Job/Scheduler |
-| [`762d487`](https://github.com/AndyChen227/StockPulse---V2/commit/762d487) | V1 生产验收 | 记录 Pipeline v3、Gmail 与 Scheduler 验证、兼容 Dashboard 版本、不可变制品、备份证据和临时 readiness 事故 |
-| [`e3986e9`](https://github.com/AndyChen227/StockPulse---V2/commit/e3986e9) | 运维收尾 | 记录独立 Cloud Monitoring 失败告警和明确暂缓的独立恢复演练 |
-| [`fde13dc`](https://github.com/AndyChen227/StockPulse---V2/commit/fde13dc4e3a2451d31ebdde6f00710051de95891) | V1.1 有界样本解释 | 在不增加采集费用的前提下，增加真实样本状态、Morning/Evening 时段上下文、有界样本 Dashboard/邮件措辞，以及基于实质状态的异常通知去重 |
+| [#1](https://github.com/AndyChen227/StockPulse/pull/1) | Python 基础 | 包结构、配置、SQLite、CLI、测试和 Python CI |
+| [#2](https://github.com/AndyChen227/StockPulse/pull/2) | 数据采集 | 带成本上限的 Apify 采集、校验、原始快照、去重和明确付费边界 |
+| [#3](https://github.com/AndyChen227/StockPulse/pull/3) | 情绪分析 | 本地 AI 适配器、置信度、版本化分析和安全重分析 |
+| [#4](https://github.com/AndyChen227/StockPulse/pull/4) | 产品方向 | Dashboard 要求、Google Cloud 目标、分阶段计划和文档规则 |
+| [#5](https://github.com/AndyChen227/StockPulse/pull/5) | 运行历史 | 持久化采集/分析运行记录与每日指标 |
+| [#6](https://github.com/AndyChen227/StockPulse/pull/6) | 存储契约 | 模式版本、严格校验、重试关系、部分成功状态、外部 ID 和仓库抽象 |
+| [#7](https://github.com/AndyChen227/StockPulse/pull/7) | 评估基线 | 可复现的 36 条金融方向基准和基线指标 |
+| [#8](https://github.com/AndyChen227/StockPulse/pull/8) | 模型对比 | 对比 FinBERT；依据记录结果保留固定版本 Twitter-RoBERTa |
+| [#9](https://github.com/AndyChen227/StockPulse/pull/9) | 话题分析 | 版本化、可解释、多标签 TSLA 话题体系和代表消息排序 |
+| [#10](https://github.com/AndyChen227/StockPulse/pull/10) | 话题历史 | 每日话题数量、情绪分布、强度、置信度和日期筛选 |
+| [#11](https://github.com/AndyChen227/StockPulse/pull/11) | 异常基线 | 28 天滚动中位数检测器，包含最少历史和最少讨论量保护 |
+| [#12](https://github.com/AndyChen227/StockPulse/pull/12) | 话题变化证据 | 在异常解释中加入话题占比变化和代表消息证据 |
+| [#13](https://github.com/AndyChen227/StockPulse/pull/13) | Dashboard API | 健康、就绪、概览、指标、话题、异常和运行历史接口 |
+| [#14](https://github.com/AndyChen227/StockPulse/pull/14) | 消息浏览 API | 游标分页、搜索、筛选、来源链接、AI 元数据和话题分配 |
+| [#15](https://github.com/AndyChen227/StockPulse/pull/15) | API 完成 | 稳定封装、校验错误、运行详情、分页边界和契约测试 |
+| [#16](https://github.com/AndyChen227/StockPulse/pull/16) | 初始 Dashboard | 响应式概览、趋势、消息、运行历史及加载/空数据/错误状态 |
+| [#17](https://github.com/AndyChen227/StockPulse/pull/17) | 视觉优化 | 更宽的响应式布局、视觉层次、新配色和兼容减少动态效果的动画 |
+| [#18](https://github.com/AndyChen227/StockPulse/pull/18) | 服务容器 | Cloud Run 兼容镜像、健康行为、非 root 运行和 CI 冒烟测试 |
+| [#19](https://github.com/AndyChen227/StockPulse/pull/19) | PostgreSQL 基础 | Cloud SQL 决策、Secret 配置、受控连接池和有序模式迁移 |
+| [#20](https://github.com/AndyChen227/StockPulse/pull/20) | PostgreSQL 读取 | Dashboard 所需 PostgreSQL 读取及共享行为契约 |
+| [#21](https://github.com/AndyChen227/StockPulse/pull/21) | PostgreSQL 写入 | 消息、运行、分析、话题、指标和异常的事务写入 |
+| [#22](https://github.com/AndyChen227/StockPulse/pull/22) | 生产镜像 | 服务容器加入 PostgreSQL 运行时并验证生产数据库配置 |
+| [#23](https://github.com/AndyChen227/StockPulse/pull/23) | 数据迁移 | 可预览、幂等的 SQLite 到 PostgreSQL 迁移，恢复重试关系并校验源键 |
+| [#24](https://github.com/AndyChen227/StockPulse/pull/24) | 受保护操作 | 有界采集请求、确认语义、幂等边界和默认禁用行为 |
+| [#25](https://github.com/AndyChen227/StockPulse/pull/25) | 上线架构 | 区域、IAP、IAM、Cloud SQL、成本、备份、发布、回滚和赠金额度说明 |
+| [#26](https://github.com/AndyChen227/StockPulse/pull/26) | 每日流水线 Job | 从采集到异常检测的幂等命令和独立固定模型 Job 镜像 |
+| [#27](https://github.com/AndyChen227/StockPulse/pull/27) | 生产预检 | 服务/Job 配置校验、安全诊断，并保持本地 SQLite 兼容 |
+| [#28](https://github.com/AndyChen227/StockPulse/pull/28) | 部署契约 | Cloud Run 模板、离线渲染、不可变摘要、数字 Secret、校验和与批准门槛 |
+| [#29](https://github.com/AndyChen227/StockPulse/pull/29) | 每日两次计划 | 工作日美东 09:15 与 18:00 两个独立、不重试的 Scheduler 契约 |
+| [#30](https://github.com/AndyChen227/StockPulse/pull/30) | 文档更新 | 重建英语在前的双语 README、项目计划、项目历程和文档导航 |
+| [#31](https://github.com/AndyChen227/StockPulse/pull/31) | 仓库导航 | 增加文件地图和目录说明；后续布局修复会删除冲突的 `.github/README.md` |
+| [#32](https://github.com/AndyChen227/StockPulse/pull/32) | 仓库整理 | 恢复产品 README，归类配置与容器文件，更新所有运行引用，并加入布局回归测试 |
+| [#33](https://github.com/AndyChen227/StockPulse/pull/33) | 文档整理 | 按产品、架构、分析、运维、参考和决策领域整理文档 |
+| [#34](https://github.com/AndyChen227/StockPulse/pull/34) | Dashboard 重构 | 交付 TSLA 遥测风格的生产 Dashboard 视觉系统 |
+| [`48bfb15`](https://github.com/AndyChen227/StockPulse/commit/48bfb15) | 生产部署记录 | 记录已上线 Dashboard、Google Cloud 基础设施、跳过的 SQLite 迁移和待完成的 Job/Scheduler |
+| [`762d487`](https://github.com/AndyChen227/StockPulse/commit/762d487) | V1 生产验收 | 记录 Pipeline v3、Gmail 与 Scheduler 验证、兼容 Dashboard 版本、不可变制品、备份证据和临时 readiness 事故 |
+| [`e3986e9`](https://github.com/AndyChen227/StockPulse/commit/e3986e9) | 运维收尾 | 记录独立 Cloud Monitoring 失败告警和明确暂缓的独立恢复演练 |
+| [`fde13dc`](https://github.com/AndyChen227/StockPulse/commit/fde13dc4e3a2451d31ebdde6f00710051de95891) | V1.1 有界样本解释 | 在不增加采集费用的前提下，增加真实样本状态、Morning/Evening 时段上下文、有界样本 Dashboard/邮件措辞，以及基于实质状态的异常通知去重 |
 
 ## 4. 当前端到端能力
 

@@ -8,7 +8,7 @@
 
 **Collect · Analyze · Compare · Explain**
 
-[![CI](https://github.com/AndyChen227/StockPulse---V2/actions/workflows/tests.yml/badge.svg)](https://github.com/AndyChen227/StockPulse---V2/actions)
+[![CI](https://github.com/AndyChen227/StockPulse/actions/workflows/tests.yml/badge.svg)](https://github.com/AndyChen227/StockPulse/actions)
 [![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-Dashboard%20API-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![Cloud](https://img.shields.io/badge/Google%20Cloud-V1%20live-4285F4?logo=googlecloud&logoColor=white)](docs/operations/google-cloud-runbook.md)
@@ -26,7 +26,7 @@
 
 > **Current state — 2026-08-21:** V1 is live in GCP project `stockpulse-production`. The IAP-protected Dashboard, Cloud SQL PostgreSQL 17, Pipeline v3 Cloud Run Job, Gmail notifications, two no-retry weekday Scheduler triggers, external Job-failure alert, and backup controls have been production-validated. Historical SQLite migration was skipped because no local snapshot existed. The isolated Cloud SQL restore drill is explicitly deferred after an HTTP 403 response before instance creation.
 
-> **Source update — 2026-08-28:** The no-cost V1.1 signal-clarity upgrade is merged in commit [`fde13dc`](https://github.com/AndyChen227/StockPulse---V2/commit/fde13dc4e3a2451d31ebdde6f00710051de95891). It labels all counts as bounded samples, exposes four sample-adequacy states, derives Morning/Evening Eastern collection sessions, and allows materially changed same-day anomaly alerts while suppressing identical duplicates. V1.1 was deployed on 2026-09-02; the September 6 correctness changes below are source-only and do not increase Apify usage.
+> **Source update — 2026-08-28:** The no-cost V1.1 signal-clarity upgrade is merged in commit [`fde13dc`](https://github.com/AndyChen227/StockPulse/commit/fde13dc4e3a2451d31ebdde6f00710051de95891). It labels all counts as bounded samples, exposes four sample-adequacy states, derives Morning/Evening Eastern collection sessions, and allows materially changed same-day anomaly alerts while suppressing identical duplicates. V1.1 was deployed on 2026-09-02; the September 6 correctness changes below are source-only and do not increase Apify usage.
 
 ## What StockPulse does
 
@@ -291,7 +291,7 @@ MIT licensed. StockPulse is for engineering and informational research only and 
 
 > **当前状态（2026-08-21）：** V1 已在 GCP 项目 `stockpulse-production` 正式上线。受 IAP 保护的 Dashboard、Cloud SQL PostgreSQL 17、Pipeline v3 Cloud Run Job、Gmail 通知、两个不自动重试的工作日 Scheduler、外部 Job 失败告警和备份控制均已通过生产验证。由于不存在本地 SQLite 快照，历史迁移已跳过。Cloud SQL 独立恢复演练在创建实例前收到 HTTP 403，因此被明确暂缓。
 
-> **源码更新（2026-08-28）：** 零新增费用的 V1.1 信号解释升级已通过提交 [`fde13dc`](https://github.com/AndyChen227/StockPulse---V2/commit/fde13dc4e3a2451d31ebdde6f00710051de95891) 合并。它将所有数量明确标记为有界样本，增加四级样本状态，按美东时间推导 Morning/Evening 采集时段，并在抑制相同重复提醒的同时允许发送同日发生实质变化的异常更新。V1.1 已于 2026-09-02 部署到 GCP；9 月 6 日正确性修复尚未部署，也不会增加 Apify 使用量。
+> **源码更新（2026-08-28）：** 零新增费用的 V1.1 信号解释升级已通过提交 [`fde13dc`](https://github.com/AndyChen227/StockPulse/commit/fde13dc4e3a2451d31ebdde6f00710051de95891) 合并。它将所有数量明确标记为有界样本，增加四级样本状态，按美东时间推导 Morning/Evening 采集时段，并在抑制相同重复提醒的同时允许发送同日发生实质变化的异常更新。V1.1 已于 2026-09-02 部署到 GCP；9 月 6 日正确性修复尚未部署，也不会增加 Apify 使用量。
 
 ## StockPulse 是什么
 

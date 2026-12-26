@@ -133,7 +133,7 @@ Priority order after a stable observation period:
 
 ## 9. V1.1 no-cost signal-clarity update — 2026-08-28
 
-Commit [`fde13dc`](https://github.com/AndyChen227/StockPulse---V2/commit/fde13dc4e3a2451d31ebdde6f00710051de95891)
+Commit [`fde13dc`](https://github.com/AndyChen227/StockPulse/commit/fde13dc4e3a2451d31ebdde6f00710051de95891)
 completed the first post-launch P0 upgrade without increasing Apify collection or
 changing cloud resources:
 
@@ -274,7 +274,7 @@ V1 运维上线已在“独立恢复演练明确例外”的前提下通过验�
 
 ## 9. V1.1 零新增费用的信号解释升级 — 2026-08-28
 
-提交 [`fde13dc`](https://github.com/AndyChen227/StockPulse---V2/commit/fde13dc4e3a2451d31ebdde6f00710051de95891)
+提交 [`fde13dc`](https://github.com/AndyChen227/StockPulse/commit/fde13dc4e3a2451d31ebdde6f00710051de95891)
 完成了首轮上线后 P0 升级，没有增加 Apify 采集，也没有改变云端资源：
 
 - 将容易误解的讨论量措辞改为有界样本术语。
