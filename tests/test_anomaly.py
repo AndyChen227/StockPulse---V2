@@ -23,19 +23,19 @@ class AnomalyTests(unittest.TestCase):
         self.assertEqual(result.status, "insufficient_history")
         self.assertEqual(result.signals, ())
 
-    def test_detects_explainable_volume_and_bearish_shift(self) -> None:
+    def test_detects_bearish_shift_without_treating_sample_count_as_activity(self) -> None:
         metrics = [self._metric(day, 10, 0.2) for day in range(1, 8)]
         metrics.append(self._metric(8, 25, -0.4))
 
         result = evaluate_anomaly(metrics)
 
         self.assertEqual(result.status, "anomaly")
-        self.assertEqual(result.severity, "high")
-        self.assertEqual(result.signals, ("volume_spike", "bearish_shift"))
+        self.assertEqual(result.severity, "medium")
+        self.assertEqual(result.signals, ("bearish_shift",))
         self.assertEqual(result.baseline_messages, 10.0)
         self.assertEqual(result.volume_ratio, 2.5)
         self.assertEqual(result.sentiment_shift, -0.6)
-        self.assertIn("2.50x", result.explanation)
+        self.assertIn("collection completeness", result.explanation)
 
     def test_low_volume_day_does_not_trigger_sentiment_noise(self) -> None:
         metrics = [self._metric(day, 10, 0.0) for day in range(1, 8)]
@@ -43,7 +43,7 @@ class AnomalyTests(unittest.TestCase):
 
         result = evaluate_anomaly(metrics)
 
-        self.assertEqual(result.status, "normal")
+        self.assertEqual(result.status, "insufficient_sample")
         self.assertEqual(result.signals, ())
 
     def test_detects_newly_prominent_topic_share(self) -> None:

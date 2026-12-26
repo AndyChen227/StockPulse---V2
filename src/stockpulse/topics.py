@@ -6,7 +6,7 @@ import re
 
 
 TOPIC_PIPELINE_VERSION = "1"
-TOPIC_TAXONOMY_VERSION = "tsla-keywords-2026-08"
+TOPIC_TAXONOMY_VERSION = "tsla-keywords-2026-09"
 TOPIC_ANALYSIS_VERSION = f"{TOPIC_PIPELINE_VERSION}:{TOPIC_TAXONOMY_VERSION}"
 OTHER_TOPIC = "Other"
 
@@ -21,12 +21,16 @@ TOPIC_KEYWORDS: dict[str, tuple[str, ...]] = {
         "inventory",
         "price cut",
         "discount",
+        "discounts",
+        "price cuts",
     ),
     "Earnings & Margins": (
         "earnings",
         "revenue",
         "profit",
+        "profits",
         "margin",
+        "margins",
         "cash flow",
         "eps",
         "guidance",
@@ -75,6 +79,7 @@ TOPIC_KEYWORDS: dict[str, tuple[str, ...]] = {
     "Competition": (
         "competition",
         "competitor",
+        "competitors",
         "market share",
         "byd",
         "rivian",
@@ -82,6 +87,7 @@ TOPIC_KEYWORDS: dict[str, tuple[str, ...]] = {
     ),
     "Manufacturing & Supply": (
         "factory",
+        "factories",
         "gigafactory",
         "production",
         "manufacturing",
@@ -125,6 +131,7 @@ class RepresentativeMessage:
     user_followers: int | None
     created_at: str
     url: str | None
+    username: str | None = None
 
 
 def extract_topics(text: str, *, max_topics: int = 3) -> tuple[TopicPrediction, ...]:
@@ -178,7 +185,21 @@ def select_representative_messages(
             message.message_id,
         )
 
-    return sorted(messages, key=ranking_key, reverse=True)[:limit]
+    selected = []
+    authors: set[str] = set()
+    bodies: set[str] = set()
+    for message in sorted(messages, key=ranking_key, reverse=True):
+        body = re.sub(r"\W+", " ", message.body.casefold()).strip()
+        author = (message.username or "").casefold().strip()
+        if body in bodies or (author and author in authors):
+            continue
+        selected.append(message)
+        bodies.add(body)
+        if author:
+            authors.add(author)
+        if len(selected) == limit:
+            break
+    return selected
 
 
 def _contains_term(text: str, term: str) -> bool:

@@ -56,3 +56,30 @@ def enrich_run(run: dict[str, Any]) -> dict[str, Any]:
     enriched = dict(run)
     enriched["collection_session"] = collection_session(enriched.get("started_at"))
     return enriched
+
+
+def collection_freshness(latest_success: dict[str, Any] | None, *, now: datetime | None = None) -> dict[str, Any]:
+    """Expected weekday slots with a 30-minute grace period, including DST."""
+    from datetime import timedelta
+    current = (now or datetime.now(SESSION_TIMEZONE)).astimezone(SESSION_TIMEZONE)
+    slots = []
+    for offset in range(-8, 9):
+        day = current.date() + timedelta(days=offset)
+        if day.weekday() < 5:
+            for hour, minute in ((9, 15), (18, 0)):
+                slots.append(datetime(day.year, day.month, day.day, hour, minute, tzinfo=SESSION_TIMEZONE))
+    due = max(slot for slot in slots if slot + timedelta(minutes=30) <= current)
+    upcoming = min(slot for slot in slots if slot > current)
+    started = latest_success.get("started_at") if latest_success else None
+    finished = latest_success.get("finished_at") if latest_success else None
+    try:
+        parsed = datetime.fromisoformat(str(started).replace("Z", "+00:00")) if started else None
+        if parsed and parsed.tzinfo is None:
+            parsed = None
+    except ValueError:
+        parsed = None
+    key = "no_success" if parsed is None else "overdue" if parsed < due else "current"
+    return {"status": key, "last_success_at": finished,
+            "expected_slot": due.isoformat(), "next_collection_at": upcoming.isoformat(),
+            "grace_minutes": 30, "timezone": "America/New_York",
+            "note": "Weekday schedule; exchange holidays are not excluded. Pipeline success does not guarantee new messages."}

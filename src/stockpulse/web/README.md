@@ -4,6 +4,8 @@
 
 ## English
 
+> Current source note (2026-09-06): the [signal correctness update](../../../docs/product/signal-quality-correctness.md) documents the new detector/topic versions, date-range behavior, offline review workflow, validation and pending deployment. Production remains the recorded V1.1 release.
+
 FastAPI serves these dependency-free static assets:
 
 | File | Responsibility |
@@ -18,6 +20,8 @@ automatically.
 ---
 
 ## 简体中文
+
+> 当前源码说明（2026-09-06）：[信号正确性更新](../../../docs/product/signal-quality-correctness.md)集中说明新版检测器／话题、日期范围、离线复核、验证和待部署事项。生产环境仍以已记录的 V1.1 发布为准。
 
 这些无外部依赖的静态资源由 FastAPI 提供：
 

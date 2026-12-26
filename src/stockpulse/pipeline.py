@@ -276,7 +276,9 @@ def _anomaly_notification_key(result: Any) -> str:
 
     semantic_state = "|".join(
         (
-            result.fingerprint,
+            getattr(result, "analysis_version", result.fingerprint),
+            getattr(result, "detector_version", ""),
+            str(getattr(result, "topic_version", "")),
             result.status,
             result.severity,
             ",".join(result.signals),
@@ -285,6 +287,8 @@ def _anomaly_notification_key(result: Any) -> str:
             str(result.sentiment_shift),
             str(result.shifted_topic),
             str(result.topic_share_shift),
+            str(getattr(result, "baseline_sentiment", None)),
+            str(getattr(result, "baseline_topic_share", None)),
         )
     )
     digest = sha256(semantic_state.encode("utf-8")).hexdigest()[:20]

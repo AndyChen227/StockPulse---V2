@@ -6,6 +6,10 @@
 
 # English
 
+Topics and anomaly history now accept date ranges. Overview adds schedule freshness; anomaly records add evidence thresholds/sample status. The release note defines snapshot and related-message limitations.
+
+> Current source note (2026-09-06): the [signal correctness update](../product/signal-quality-correctness.md) documents the new detector/topic versions, date-range behavior, offline review workflow, validation and pending deployment. Production remains the recorded V1.1 release.
+
 ## Bounded-sample metadata
 
 Daily sentiment metrics include `sample_adequacy` with a stable `key`, a
@@ -131,6 +135,10 @@ idempotency remain explicit requirements before the action can be unlocked.
 ---
 
 # 简体中文
+
+话题和异常历史现支持日期范围；概览增加计划新鲜度，异常记录增加证据阈值／样本状态。发布记录说明快照和相关消息的边界。
+
+> 当前源码说明（2026-09-06）：[信号正确性更新](../product/signal-quality-correctness.md)集中说明新版检测器／话题、日期范围、离线复核、验证和待部署事项。生产环境仍以已记录的 V1.1 发布为准。
 
 ## 有界样本元数据
 

@@ -2,152 +2,113 @@
 
 [English](#english) · [简体中文](#简体中文)
 
----
-
 # English
 
-> Status: experimental, versioned, replayable, and connected to production notifications; thresholds remain provisional
+## Status and baseline
 
-## Purpose
+The September 6 source update uses detector V2 (`2:bounded-sample-median`); production
+remains the recorded V1.1 release until deployment. See the [release record](../product/signal-quality-correctness.md).
+The V2 rules use up to 28 prior calendar days and require seven comparable prior days.
+Current and historical samples must have at least five analyzed messages and belong to
+the same completeness band (5–9 or 10+). This does not reconstruct actual collection sessions.
+The historical V1 detector used an unrestricted daily median and a 2x volume rule.
 
-StockPulse compares each daily AI metric with history that was available before
-that date. The result is explainable and stored independently from notification
-delivery, so the Dashboard can show normal days, insufficient-history days, and
-anomalies without implying that every evaluation sent an alert.
-
-## Version 1 baseline
-
-The default detector uses:
-
-- up to 28 prior calendar days
-- at least 7 prior days before evaluating thresholds
-- the median prior message count and median prior sentiment score
-- at least 5 current messages before emitting an anomaly
-- a volume signal when current volume is at least 2.0 times baseline
-- a bullish or bearish signal when sentiment moves by at least 0.35
-- a topic-shift signal when a topic has at least 3 current assignments and its
-  share of all assignments rises by at least 25 percentage points versus its
-  median prior daily share
-
-The median is used to reduce the influence of an earlier spike. Every threshold
-is encoded into `detector_version`; changing behavior therefore creates a new
-version and a new replay identity.
+V2 retains a 0.35 sentiment-shift threshold and a 25-percentage-point topic-assignment
+share threshold with at least three current topic assignments. These are provisional,
+not calibrated production-quality claims. Topic shifts are suppressed if any eligible
+history day has no topic aggregates: missing backfill must not become a zero-share baseline.
+Bounded sample-count changes no longer trigger an activity anomaly. The count ratio is
+descriptive only. Topic share uses multi-label assignments, not unique-message market share.
 
 ## Result states
 
 | Status | Meaning |
 |---|---|
-| `insufficient_history` | Fewer than seven prior days are available; no alert is allowed |
-| `normal` | Enough history exists, but no threshold was crossed |
-| `anomaly` | One or more versioned thresholds were crossed |
+| `insufficient_sample` | Fewer than five current messages; no rule may alert |
+| `insufficient_history` | Fewer than seven comparable prior days; no alert |
+| `normal` | Eligible sample/history; no analytical threshold crossed |
+| `anomaly` | Sentiment and/or topic threshold crossed |
 
-One signal produces medium severity and two or more simultaneous signals produce high
-severity. Severity is a display and routing aid, not a statement about investment
-risk or factual truth.
+One analytical signal yields medium severity; two yield high severity. Severity does not
+measure investment risk or factual correctness. Sample completeness is not statistical certainty.
 
-## Replay and duplicate prevention
+## Snapshots and notifications
 
-Replay evaluates each date using only earlier dates, preventing future data from
-leaking into its baseline. A SHA-256 fingerprint identifies the date, sentiment
-analysis version, topic version, and full detector version. SQLite stores each fingerprint once,
-so retrying a job cannot create duplicate evaluations or future duplicate alerts.
+The fingerprint includes date, analysis/topic/detector versions, eligible metric inputs
+(including update timestamps) and relevant topic aggregates. Same-day changes create
+separate stored snapshots. Unchanged replay inserts nothing. Latest reads use metric date,
+creation timestamp and fingerprint. Earlier results remain available for audit.
+Only previous dates enter the baseline; future topics cannot change an earlier fingerprint.
+Daily aggregate replay cannot recover morning states that were never saved.
+
+Notification identity is separate from snapshot identity: identical material signals do
+not send again just because an input timestamp changes. A changed signal can send a later
+same-day alert. Dashboard and email expose the evaluation ID; email contains its baseline
+and sample context. Related Dashboard messages are current stored records, not immutable
+original-input evidence. Old-version snapshots remain stored but are excluded by default API filters.
+
+## Offline operation and calibration
 
 ```powershell
-$env:PYTHONPATH = "src"
-
-# Evaluate only the latest locally stored day.
 python -m stockpulse.main --detect-anomalies
-
-# Rebuild all versioned historical evaluations without contacting Apify.
 python -m stockpulse.main --replay-anomalies
-
-# Inspect complete stored evaluation history.
 python -m stockpulse.main --anomalies
+python -m stockpulse.quality_review replay --input data/history-export.json --output data/calibration-report.json
 ```
 
-## Production notification state and limitations
-
-- thresholds are engineering defaults and need calibration on representative history
-- missing collection days are not imputed
-- the current rule detects volume spikes, not unusually low volume
-- topic-share counts are multi-label assignments, not unique-message market share
-- message duplication and coordinated low-quality content need a separate signal
-- detailed anomaly email delivery is enabled with durable duplicate suppression;
-  a separate test mode verifies the template without creating an incident
-
-Daily-summary, anomaly-test, and failure-test delivery were verified during V1
-production acceptance. As representative twice-daily history accumulates,
-replay results should still be manually reviewed, false-positive and
-missed-event rates should be recorded, and notification signal/cooldown behavior
-should be tuned independently from evaluation storage.
-
----
+These commands do not collect from Apify. The first two write local/configured database
+evaluations; `quality_review` only writes a new report file. Its input contract and review
+procedure are in the release record. Collect human event judgements before claiming false-positive
+rates or selecting a new threshold. Actual production calibration and session-level history remain open.
 
 # 简体中文
 
-> 状态：实验性、版本化、可重放，并已连接生产通知；阈值仍为临时工程基线
+## 状态与基线
 
-## 用途
+9 月 6 日源码更新使用 V2 检测器（`2:bounded-sample-median`）；部署前生产环境仍为
+已记录的 V1.1。详见[发布记录](../product/signal-quality-correctness.md)。V2 使用此前
+最多 28 个日历日，至少需要七个可比较的历史日。当前和历史样本必须至少有五条已分析
+消息，并处于同一完整度档位（5–9 或 10+）。这不等于恢复实际采集时段。
+历史 V1 使用未按档位筛选的每日中位数和两倍数量规则。
 
-StockPulse 会把每天的 AI 指标与该日期之前已经存在的历史数据比较。评估结果
-具有明确解释，并与通知投递分开存储，因此 Dashboard 可以区分正常日期、历史
-不足日期和异常日期，而不会让用户误以为每次评估都发送了告警。
-
-## V1 基线
-
-默认检测器使用：
-
-- 最多 28 个此前自然日；
-- 至少拥有 7 个此前日期后才评估阈值；
-- 此前消息量中位数和此前情绪分数中位数；
-- 当前至少 5 条消息时才允许产生异常；
-- 当前讨论量至少为基线 2.0 倍时产生讨论量信号；
-- 情绪变化至少为 0.35 时产生偏多或偏空信号；
-- 某话题当前至少有 3 次分配，且占全部话题分配的比例比此前每日占比中位数
-  上升至少 25 个百分点时，产生话题变化信号。
-
-使用中位数可以降低早期尖峰的影响。所有阈值都编码进
-`detector_version`；修改行为会创建新版本和新的重放身份，不会静默改写旧结果。
+V2 保留 0.35 的情绪变化阈值、25 个百分点的话题分配占比变化阈值，并要求当前该话题
+至少三次分配。这些阈值仍是暂定值，不能宣称已经完成生产质量校准。如果任一符合条件
+的历史日没有话题聚合，则不产生话题异常：缺失回填不能当成零占比基线。
+有限样本条数变化不再触发活跃度异常；数量比只用于描述。话题占比按多标签分配计数，
+不等于独立消息的市场份额。
 
 ## 结果状态
 
 | 状态 | 含义 |
 |---|---|
-| `insufficient_history` | 此前少于 7 天；不允许发送告警 |
-| `normal` | 历史足够，但没有跨越任何阈值 |
-| `anomaly` | 一个或多个版本化阈值被触发 |
+| `insufficient_sample` | 当前少于五条消息，任何规则均不可告警 |
+| `insufficient_history` | 可比较的历史不足七天，不告警 |
+| `normal` | 样本和历史符合条件，未跨越分析阈值 |
+| `anomaly` | 情绪和／或话题阈值被触发 |
 
-一个信号对应中等严重程度，两个或更多同时出现的信号对应高严重程度。严重程度
-只用于展示和通知路由，不代表投资风险，也不表示消息内容为事实。
+一个分析信号对应中等严重度，两个对应高严重度。严重度不表示投资风险或事实正确性。
+样本完整不等于统计确定性。
 
-## 重放与重复预防
+## 快照与通知
 
-重放每个日期时只使用更早日期，避免未来数据泄漏进历史基线。SHA-256 指纹
-组合日期、情绪分析版本、话题版本和完整检测器版本。SQLite 或 PostgreSQL
-只保存一次相同指纹，因此 Job 重试不会产生重复评估或后续重复告警。
+指纹包含日期、分析／话题／检测器版本、符合条件的指标输入（含更新时间）和相关话题
+聚合。同日变化保存为不同快照；相同输入重放不重复插入。最新查询按指标日期、创建时间、
+指纹排序。较早结果保留审计。基线仅使用更早日期；未来话题不会影响过去指纹。
+每日聚合重放不能恢复未曾保存的早间状态。
+
+通知身份与快照身份分开：仅输入时间变化不会重复发送相同实质信号；信号变化后可以在
+同日发送后续提醒。看板和邮件展示评估编号，邮件带基线和样本说明。看板相关消息为当前
+保存的记录，并非不可变的原始输入证据。旧版本快照保留，但默认 API 不读取。
+
+## 离线操作与校准
 
 ```powershell
-$env:PYTHONPATH = "src"
-
-# 只评估本地保存的最新日期。
 python -m stockpulse.main --detect-anomalies
-
-# 不联系 Apify，重建所有版本化历史评估。
 python -m stockpulse.main --replay-anomalies
-
-# 查看完整的已保存评估历史。
 python -m stockpulse.main --anomalies
+python -m stockpulse.quality_review replay --input data/history-export.json --output data/calibration-report.json
 ```
 
-## 生产通知状态与限制
-
-- 阈值是工程默认值，需要在有代表性的历史上校准；
-- 不会为缺失的采集日期填充数据；
-- 当前规则检测讨论量尖峰，不检测异常低讨论量；
-- 话题占比使用多标签分配次数，不等同于独立消息的市场份额；
-- 消息重复和协同低质量内容需要单独信号；
-- 详细异常邮件已启用持久化去重；独立测试模式可以验证模板而不创建事故。
-
-每日摘要、异常 TEST 和失败 TEST 邮件均已在 V1 生产验收期间验证。随着每天
-两次的代表性历史逐步积累，仍应人工复核重放结果、记录误报与漏报，并把通知
-信号及冷却时间的调优与评估存储分开进行。
+这些命令不会从 Apify 采集。前两项会写入本地／已配置数据库的评估结果；`quality_review`
+仅创建新的报告文件。输入契约和复核流程见发布记录。在宣称误报率或选定新阈值之前，
+必须补充人工事件判断。真实生产校准和时段级历史仍待完成。

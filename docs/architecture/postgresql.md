@@ -6,6 +6,8 @@
 
 # English
 
+> Current source note (2026-09-06): the [signal correctness update](../product/signal-quality-correctness.md) documents the new detector/topic versions, date-range behavior, offline review workflow, validation and pending deployment. Production remains the recorded V1.1 release.
+
 StockPulse keeps SQLite as the zero-cost local backend and uses PostgreSQL as
 the production system of record. The live Dashboard connects to Cloud SQL for
 PostgreSQL 17 in `stockpulse-production` through the managed Cloud Run
@@ -20,7 +22,7 @@ integration and a bounded application pool.
 - Pool size is bounded to 10 connections and defaults to 1–4 connections.
 - The pool is created closed by default, so importing configuration cannot open
   a network connection.
-- Six ordered migrations mirror the current SQLite schema history.
+- Seven ordered migrations mirror the current SQLite schema history.
 - A PostgreSQL advisory transaction lock prevents two service instances from
   applying migrations concurrently.
 - PostgreSQL-native `TIMESTAMPTZ`, `DATE`, `JSONB`, `BIGINT`, `BOOLEAN`, UUID,
@@ -82,7 +84,7 @@ After the PostgreSQL runtime secret is configured, explicitly apply the import:
 stockpulse-migrate --source data/stockpulse.db --apply
 ```
 
-The importer requires SQLite schema version 6, reads the source in read-only
+The importer requires SQLite schema version 7, reads the source in read-only
 mode, imports all six business tables in foreign-key order, and restores run
 retry relationships in a second pass. PostgreSQL writes and source-key
 verification share one transaction, so a failed verification rolls back the
@@ -117,6 +119,8 @@ Follow-up:
 
 # 简体中文
 
+> 当前源码说明（2026-09-06）：[信号正确性更新](../product/signal-quality-correctness.md)集中说明新版检测器／话题、日期范围、离线复核、验证和待部署事项。生产环境仍以已记录的 V1.1 发布为准。
+
 StockPulse 保留 SQLite 作为零成本本地后端，并使用 PostgreSQL 作为生产事实
 来源。线上 Dashboard 通过托管 Cloud Run 集成和有界应用连接池，连接
 `stockpulse-production` 中的 Cloud SQL for PostgreSQL 17。
@@ -127,7 +131,7 @@ StockPulse 保留 SQLite 作为零成本本地后端，并使用 PostgreSQL 作�
 - 连接 URL 被视为 Secret，不会出现在配置对象的字符串表示中；
 - 连接池硬上限为 10，默认使用 1–4 个连接；
 - 连接池默认以关闭状态创建，因此导入配置不会打开网络连接；
-- 六个有序迁移与当前 SQLite 模式历史对应；
+- 七个有序迁移与当前 SQLite 模式历史对应；
 - PostgreSQL Advisory Transaction Lock 防止两个服务实例并发应用迁移；
 - 原生 `TIMESTAMPTZ`、`DATE`、`JSONB`、`BIGINT`、`BOOLEAN`、UUID 和
   数值类型提供更强生产约束；
@@ -182,7 +186,7 @@ stockpulse-migrate --source data/stockpulse.db
 stockpulse-migrate --source data/stockpulse.db --apply
 ```
 
-导入器要求 SQLite 模式版本 6，以只读模式读取来源，按外键顺序导入全部六个
+导入器要求 SQLite 模式版本 7，以只读模式读取来源，按外键顺序导入全部六个
 业务表，并在第二阶段恢复运行重试关系。PostgreSQL 写入与来源主键验证共享一个
 事务，验证失败会回滚整个尝试。主键冲突会被跳过，因此验证后的重复运行保持
 幂等。

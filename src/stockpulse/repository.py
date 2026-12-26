@@ -141,6 +141,8 @@ class StockPulseRepository(Protocol):
         analysis_version: str | None = None,
         detector_version: str | None = None,
         anomalies_only: bool = False,
+        start_date: str | None = None,
+        end_date: str | None = None,
         limit: int = 100,
     ) -> list[dict[str, Any]]: ...
 
@@ -343,6 +345,8 @@ class SQLiteRepository:
         analysis_version: str | None = None,
         detector_version: str | None = None,
         anomalies_only: bool = False,
+        start_date: str | None = None,
+        end_date: str | None = None,
         limit: int = 100,
     ) -> list[dict[str, Any]]:
         return get_anomaly_history(
@@ -350,6 +354,8 @@ class SQLiteRepository:
             analysis_version=analysis_version,
             detector_version=detector_version,
             anomalies_only=anomalies_only,
+            start_date=start_date,
+            end_date=end_date,
             limit=limit,
         )
 

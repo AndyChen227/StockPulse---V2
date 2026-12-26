@@ -17,12 +17,12 @@ from pydantic import BaseModel
 
 from stockpulse import __version__
 from stockpulse.actions import ActionDispatcher, ActionGate
-from stockpulse.anomaly import DETECTOR_VERSION
+from stockpulse.anomaly import DETECTOR_VERSION, AnomalyConfig
 from stockpulse.config import load_settings, validate_runtime_settings
 from stockpulse.postgres import apply_postgres_migrations, create_postgres_pool
 from stockpulse.postgres_repository import PostgresRepository
 from stockpulse.repository import SQLiteRepository, StockPulseRepository
-from stockpulse.sample_context import enrich_metric, enrich_run
+from stockpulse.sample_context import enrich_metric, enrich_run, sample_adequacy, collection_freshness
 from stockpulse.sentiment import build_analysis_version
 from stockpulse.storage import RunResult
 from stockpulse.topics import TOPIC_ANALYSIS_VERSION
@@ -56,6 +56,7 @@ class OverviewResponse(BaseModel):
     latest_run: dict[str, Any] | None
     top_topics: list[dict[str, Any]]
     versions: dict[str, str]
+    freshness: dict[str, Any]
 
 
 class ItemResponse(BaseModel):
@@ -232,11 +233,13 @@ def create_app(
             limit=1,
         )
         runs = storage.get_run_history(limit=1)
+        successful_runs = storage.get_run_history(limit=1, action="pipeline", status="succeeded")
         topics = storage.get_topic_summary(topic_version=TOPIC_ANALYSIS_VERSION)
         return {
             "symbol": settings.symbol,
             "latest_metric": enrich_metric(metrics[-1]) if metrics else None,
-            "latest_anomaly": anomalies[0] if anomalies else None,
+            "latest_anomaly": _anomaly_evidence(anomalies[0]) if anomalies else None,
+            "freshness": collection_freshness(successful_runs[0] if successful_runs else None),
             "latest_run": enrich_run(runs[0]) if runs else None,
             "top_topics": topics[:5],
             "versions": {
@@ -262,11 +265,29 @@ def create_app(
         return _collection_response(filtered, start_date, end_date)
 
     @app.get("/api/v1/topics", response_model=CollectionResponse)
-    def topic_summary() -> dict[str, Any]:
-        rows = storage.get_topic_summary(topic_version=TOPIC_ANALYSIS_VERSION)
+    def topic_summary(start_date: date | None = None, end_date: date | None = None) -> dict[str, Any]:
+        _validate_date_range(start_date, end_date)
+        if start_date or end_date:
+            daily = storage.get_topic_daily_stats(
+                topic_version=TOPIC_ANALYSIS_VERSION,
+                start_date=start_date.isoformat() if start_date else None,
+                end_date=end_date.isoformat() if end_date else None,
+            )
+            grouped: dict[str, dict[str, Any]] = {}
+            for item in daily:
+                row = grouped.setdefault(item["topic"], {"topic": item["topic"], "message_count": 0, "weighted_score": 0.0})
+                row["message_count"] += item["message_count"]
+                row["weighted_score"] += item["average_topic_score"] * item["message_count"]
+            rows = [{"topic": r["topic"], "message_count": r["message_count"],
+                     "average_score": round(r["weighted_score"] / r["message_count"], 4)}
+                    for r in grouped.values() if r["message_count"]]
+            rows.sort(key=lambda r: (-r["message_count"], -r["average_score"], r["topic"]))
+        else:
+            rows = storage.get_topic_summary(topic_version=TOPIC_ANALYSIS_VERSION)
         return {
             "data": rows,
-            "meta": {"count": len(rows), "topic_version": TOPIC_ANALYSIS_VERSION},
+            "meta": {"count": len(rows), "topic_version": TOPIC_ANALYSIS_VERSION,
+                     "start_date": start_date, "end_date": end_date},
         }
 
     @app.get("/api/v1/messages", response_model=CollectionResponse)
@@ -333,16 +354,22 @@ def create_app(
     def anomaly_history(
         anomalies_only: bool = False,
         limit: int = Query(default=100, ge=1, le=500),
+        start_date: date | None = None,
+        end_date: date | None = None,
     ) -> dict[str, Any]:
+        _validate_date_range(start_date, end_date)
         rows = storage.get_anomaly_history(
             analysis_version=current_analysis_version,
             detector_version=DETECTOR_VERSION,
             anomalies_only=anomalies_only,
+            start_date=start_date.isoformat() if start_date else None,
+            end_date=end_date.isoformat() if end_date else None,
             limit=limit,
         )
         return {
-            "data": rows,
+            "data": [_anomaly_evidence(row) for row in rows],
             "meta": {
+                "start_date": start_date, "end_date": end_date,
                 "count": len(rows),
                 "limit": limit,
                 "analysis_version": current_analysis_version,
@@ -391,6 +418,15 @@ def create_app(
 
     return app
 
+
+def _anomaly_evidence(row: dict[str, Any]) -> dict[str, Any]:
+    config = AnomalyConfig()
+    return {**row, "sample_adequacy": sample_adequacy(row["current_messages"]),
+            "thresholds": {"minimum_messages": config.minimum_current_messages,
+                           "minimum_history_days": config.minimum_history_days,
+                           "sentiment_shift": config.sentiment_shift_threshold,
+                           "topic_share_shift": config.topic_share_shift_threshold},
+            "sample_note": "Counts describe collection completeness, not platform activity. Baselines match sample bands, not collection sessions."}
 
 def _validate_date_range(start_date: date | None, end_date: date | None) -> None:
     if start_date and end_date and start_date > end_date:

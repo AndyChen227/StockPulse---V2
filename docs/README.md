@@ -8,6 +8,8 @@
 
 ## English
 
+> Current source note (2026-09-06): the [signal correctness update](product/signal-quality-correctness.md) documents the new detector/topic versions, date-range behavior, offline review workflow, validation and pending deployment. Production remains the recorded V1.1 release.
+
 > V1 documentation baseline — 2026-08-21: the production Dashboard, Pipeline
 > v3, Gmail notifications, weekday Scheduler triggers, external Job-failure
 > alert, and backup controls are live. The isolated Cloud SQL restore drill is
@@ -56,6 +58,8 @@ The documentation is grouped by the question a reader is trying to answer. Start
 ---
 
 ## 简体中文
+
+> 当前源码说明（2026-09-06）：[信号正确性更新](product/signal-quality-correctness.md)集中说明新版检测器／话题、日期范围、离线复核、验证和待部署事项。生产环境仍以已记录的 V1.1 发布为准。
 
 > 每份解释性文档都提供完整双语内容：英文在前，简体中文在后。命令、标识符
 > 和事实来源值在两种语言中保持完全一致。

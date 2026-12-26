@@ -37,6 +37,21 @@ class RepositoryContractMixin:
 
     repository: StockPulseRepository
 
+    def test_same_day_anomaly_snapshots_and_date_filters(self) -> None:
+        history = [{"stat_date": f"2026-08-{day:02d}", "analysis_version": "snapshot-test",
+                    "analyzed_count": 10, "sentiment_score": 0} for day in range(1, 8)]
+        snapshots = []
+        for revision, score in enumerate((0, .6, 0)):
+            result = evaluate_anomaly(history + [{"stat_date": "2026-08-08", "analysis_version": "snapshot-test",
+                                     "analyzed_count": 10, "sentiment_score": score, "updated_at": str(revision)}])
+            snapshots.append(result)
+            self.assertEqual(self.repository.store_anomaly_results([result]), 1)
+        self.assertEqual(self.repository.store_anomaly_results(snapshots), 0)
+        rows = self.repository.get_anomaly_history(analysis_version="snapshot-test", start_date="2026-08-08", end_date="2026-08-08")
+        self.assertEqual([r["status"] for r in rows], ["normal", "anomaly", "normal"])
+        self.assertEqual(rows[0]["fingerprint"], snapshots[-1].fingerprint)
+        self.assertEqual(self.repository.get_anomaly_history(analysis_version="snapshot-test", end_date="2026-08-07"), [])
+
     def test_message_write_is_idempotent_and_updates_daily_stats(self) -> None:
         first = self.repository.store_messages([VALID_MESSAGE])
         second = self.repository.store_messages([VALID_MESSAGE])

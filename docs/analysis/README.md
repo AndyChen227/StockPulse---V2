@@ -4,6 +4,8 @@
 
 ## English
 
+> Current source note (2026-09-06): the [signal correctness update](../product/signal-quality-correctness.md) documents the new detector/topic versions, date-range behavior, offline review workflow, validation and pending deployment. Production remains the recorded V1.1 release.
+
 This folder defines the versioned analytical meaning behind Dashboard results.
 
 | File | Question it answers |
@@ -15,6 +17,8 @@ This folder defines the versioned analytical meaning behind Dashboard results.
 ---
 
 ## 简体中文
+
+> 当前源码说明（2026-09-06）：[信号正确性更新](../product/signal-quality-correctness.md)集中说明新版检测器／话题、日期范围、离线复核、验证和待部署事项。生产环境仍以已记录的 V1.1 发布为准。
 
 本目录定义 Dashboard 结果背后的版本化分析含义。
 

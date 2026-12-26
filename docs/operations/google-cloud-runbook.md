@@ -6,6 +6,8 @@
 
 # English
 
+> Current source note (2026-09-06): the [signal correctness update](../product/signal-quality-correctness.md) documents the new detector/topic versions, date-range behavior, offline review workflow, validation and pending deployment. Production remains the recorded V1.1 release.
+
 > Status: production launch accepted; Dashboard, Pipeline v3, Gmail notifications, and Scheduler live
 > Last reviewed: 2026-09-02
 > Current cloud state: V1.1 Dashboard and Pipeline Job, Gmail notifications, and two weekday Scheduler triggers live in `stockpulse-production`
@@ -488,6 +490,8 @@ a separately approved change; do not silently treat the drift as resolved.
 ---
 
 # 简体中文
+
+> 当前源码说明（2026-09-06）：[信号正确性更新](../product/signal-quality-correctness.md)集中说明新版检测器／话题、日期范围、离线复核、验证和待部署事项。生产环境仍以已记录的 V1.1 发布为准。
 
 > 状态：生产上线已验收；Dashboard、Pipeline v3、Gmail 通知与 Scheduler 均已上线
 >

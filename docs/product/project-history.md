@@ -16,6 +16,10 @@ This is the durable engineering record for StockPulse. It separates completed im
 
 # English
 
+2026-09-06 source milestone: implemented signal correctness and explanation changes documented in the linked release record; no production deployment performed.
+
+> Current source note (2026-09-06): the [signal correctness update](signal-quality-correctness.md) documents the new detector/topic versions, date-range behavior, offline review workflow, validation and pending deployment. Production remains the recorded V1.1 release.
+
 ## 1. Why the project exists
 
 StockPulse began as a small TSLA sentiment experiment and has developed into an operational cloud monitoring product. Its purpose is to collect bounded Stocktwits discussions, preserve a trustworthy history, analyze sentiment and topics reproducibly, detect unusual changes, and make the evidence understandable in a polished Dashboard.
@@ -256,6 +260,10 @@ changed.
 ---
 
 # 简体中文
+
+2026-09-06 源码里程碑：已实现链接发布记录中的信号正确性与解释改进，未执行生产部署。
+
+> 当前源码说明（2026-09-06）：[信号正确性更新](signal-quality-correctness.md)集中说明新版检测器／话题、日期范围、离线复核、验证和待部署事项。生产环境仍以已记录的 V1.1 发布为准。
 
 ## 1. 项目为什么存在
 

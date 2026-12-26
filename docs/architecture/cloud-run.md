@@ -6,6 +6,8 @@
 
 # English
 
+> Current source note (2026-09-06): the [signal correctness update](../product/signal-quality-correctness.md) documents the new detector/topic versions, date-range behavior, offline review workflow, validation and pending deployment. Production remains the recorded V1.1 release.
+
 StockPulse has separate container images for the Dashboard/read API and the
 pinned-model analysis pipeline. Both images are deployed in `us-west1`: the
 Dashboard runs as a Cloud Run service and Pipeline v3 runs as a Cloud Run Job.
@@ -117,6 +119,8 @@ in the [Google Cloud runbook](../operations/google-cloud-runbook.md). See also
 ---
 
 # 简体中文
+
+> 当前源码说明（2026-09-06）：[信号正确性更新](../product/signal-quality-correctness.md)集中说明新版检测器／话题、日期范围、离线复核、验证和待部署事项。生产环境仍以已记录的 V1.1 发布为准。
 
 StockPulse 为 Dashboard/只读 API 和固定模型分析流水线使用两个独立容器镜像。
 两者都部署在 `us-west1`：Dashboard 是 Cloud Run 服务，Pipeline v3 是
