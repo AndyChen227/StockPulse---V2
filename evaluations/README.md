@@ -1,29 +1,27 @@
-# Sentiment evaluations / 情绪评估
+<p align="right"><a href="README.zh.md"><img src="../docs/assets/lang-en.svg" alt="English · 切换到中文" height="34"></a></p>
 
-[English](#english) · [简体中文](#简体中文)
+<sub>[🏠 Home](../README.md) › 🎯 evaluations</sub>
 
-## English
+# 🎯 The AI's exam
 
-> Current source note (2026-09-06): the [signal correctness update](../docs/product/signal-quality-correctness.md) documents the new detector/topic versions, date-range behavior, offline review workflow, validation and pending deployment. Production remains the recorded V1.1 release.
+Before trusting an AI with real posts, I give it an exam: sentences whose correct answer is already known.
 
-This directory contains reproducible, non-private sentiment evaluation
-artifacts. `finance_sentiment_v1.jsonl` is the published 36-example baseline.
-`finance_sentiment_v2.jsonl` contains 150 balanced examples with `topic`,
-`challenge`, `difficulty`, and `split` metadata. `results/` stores
-machine-readable model outputs. Do not edit a published dataset in
-place—create a new version and document it in
-[`docs/analysis/sentiment-evaluation.md`](../docs/analysis/sentiment-evaluation.md).
+| | General social-media AI ✅ used | Finance AI |
+| --- | :-: | :-: |
+| Correct answers | **76.2%** | 61.0% |
+| Said the exact opposite | **4 times** | 13 times |
+| Average confidence | 72.1% | 81.0% |
 
----
+<sub>105 practice sentences, September 2026. 45 more are kept aside and have not been used. All sentences were written for this test; none are real posts.</sub>
 
-## 简体中文
+## 📄 Files
 
-> 当前源码说明（2026-09-06）：[信号正确性更新](../docs/product/signal-quality-correctness.md)集中说明新版检测器／话题、日期范围、离线复核、验证和待部署事项。生产环境仍以已记录的 V1.1 发布为准。
+| File | What it is |
+| --- | --- |
+| [`finance_sentiment_v2.jsonl`](finance_sentiment_v2.jsonl) | The current exam: 150 sentences, 50 for each answer |
+| [`finance_sentiment_v1.jsonl`](finance_sentiment_v1.jsonl) | The first exam: 36 sentences |
+| [`results/`](results/) | The graded exams: scores and every mistake |
 
-本目录保存可复现且不含私人数据的情绪评估文件。
-`finance_sentiment_v1.jsonl` 是已发布的 36 条基线。
-`finance_sentiment_v2.jsonl` 包含 150 条平衡样例，并增加 `topic`、
-`challenge`、`difficulty` 和 `split` 元数据。`results/` 保存机器可读结果。
-已发布的数据集不得原地修改；应创建新版本，并在
-[`docs/analysis/sentiment-evaluation.md`](../docs/analysis/sentiment-evaluation.md)
-中记录。
+In `results/`, `twitter-roberta` is the general model and `prosus-finbert` the finance model. A published exam is never edited; a change gets a new version number so old scores stay comparable.
+
+Read more: [Sentiment evaluation](../docs/analysis/sentiment-evaluation.md).

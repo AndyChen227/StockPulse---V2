@@ -15,9 +15,7 @@ venv/
 !config/env.example
 
 # Local data and databases
-data/*
-!data/.gitkeep
-!data/README.md
+data/
 *.db
 *.sqlite
 *.sqlite3

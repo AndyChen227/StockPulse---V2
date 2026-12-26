@@ -1,23 +1,20 @@
-# Project configuration / 项目配置
+<p align="right"><a href="README.zh.md"><img src="../docs/assets/lang-en.svg" alt="English · 切换到中文" height="34"></a></p>
 
-[English](#english) · [简体中文](#简体中文)
+<sub>[🏠 Home](../README.md) › ⚙️ config</sub>
 
-## English
+# ⚙️ Settings and packages
 
-> Current source note (2026-09-06): the [signal correctness update](../docs/product/signal-quality-correctness.md) documents the new detector/topic versions, date-range behavior, offline review workflow, validation and pending deployment. Production remains the recorded V1.1 release.
+| File | What it is | When you need it |
+| --- | --- | --- |
+| [`env.example`](env.example) | A list of all settings with harmless example values | Copy it to a file named `.env` in the top folder and fill in your own values |
+| [`requirements/base.txt`](requirements/base.txt) | Packages for the Dashboard and collecting | Always |
+| [`requirements/ai.txt`](requirements/ai.txt) | The above plus the AI packages (large) | To judge the mood on your computer |
+| [`requirements/postgres.txt`](requirements/postgres.txt) | The basics plus the cloud-database packages | For the automatic tests |
 
-This directory groups setup inputs that are safe to version. `env.example`
-documents supported environment variables without real values, while
-`requirements/` contains locked dependency sets for the base, AI, and
-PostgreSQL runtimes. Real `.env` files and credentials stay untracked at the
-repository root.
+```powershell
+python -m pip install -r config/requirements/postgres.txt
+```
 
----
+> 🔑 Real passwords and keys belong only in `.env`, which Git ignores. Never put them in `env.example`.
 
-## 简体中文
-
-> 当前源码说明（2026-09-06）：[信号正确性更新](../docs/product/signal-quality-correctness.md)集中说明新版检测器／话题、日期范围、离线复核、验证和待部署事项。生产环境仍以已记录的 V1.1 发布为准。
-
-本目录集中保存可以安全纳入版本控制的配置输入。`env.example` 说明支持的
-环境变量，但不包含真实值；`requirements/` 保存基础、AI 和 PostgreSQL 三组
-锁定依赖。真实 `.env` 与凭证必须留在仓库根目录，并保持不受 Git 跟踪。
+The versions here must match those in [`pyproject.toml`](../pyproject.toml).
