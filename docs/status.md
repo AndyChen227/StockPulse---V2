@@ -6,10 +6,7 @@
 
 <sub>Last updated: December 26, 2026. The cloud entries come from the last recorded release check on September 2, 2026.</sub>
 
-```mermaid
-flowchart LR
-    A["✅ Version 1<br/>Aug 21"] --> B["✅ Version 1.1<br/>Sep 2 · live"] --> C["🚧 Correctness update<br/>code finished, not live"] --> D["⏳ Test on real posts<br/>and tune the limits"]
-```
+<img src="assets/progress.en.svg" alt="Road with five milestones: version 1 and 1.1 are live, the correctness update is finished in the code but not live" width="100%">
 
 ## ✅ Live in the cloud
 

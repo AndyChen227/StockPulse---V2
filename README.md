@@ -28,18 +28,13 @@ People discuss Tesla stock (ticker: TSLA) on a website called Stocktwits. StockP
 | 🚨 | Is that unusual? | Yes, a typical recent day is around 0 |
 | 🔎 | Why? | Here are the posts and topics behind it |
 
-```mermaid
-flowchart LR
-    A["💬 Collect<br/>at most 5 posts"] --> B["🧹 Check<br/>remove duplicates"]
-    B --> C["🧠 Understand<br/>AI judges the mood<br/>and finds the topic"]
-    C --> D["📊 Compare<br/>with the last 4 weeks"]
-    D --> E["🖥️ Show<br/>web Dashboard"]
-    D --> F["✉️ Tell me<br/>by email"]
-```
+<img src="docs/assets/pipeline.en.svg" alt="Five steps: collect posts, check them, let AI understand them, compare with the last four weeks, tell me by web page and email" width="100%">
 
 It does **not** predict prices, buy or sell anything, or give financial advice.
 
 ## 🚦 Where it stands
+
+<img src="docs/assets/progress.en.svg" alt="Road with five milestones: version 1 and 1.1 are live, the correctness update is finished in the code but not live" width="100%">
 
 | | Part | State |
 | :-: | --- | --- |
@@ -59,14 +54,11 @@ It does **not** predict prices, buy or sell anything, or give financial advice.
 
 ## 🗂️ What is in this repository
 
-| Folder | What you find there |
-| --- | --- |
-| 🧭 [`docs/`](docs/README.md) | How it works, current status, methods, design decisions, history |
-| 💻 [`src/stockpulse/`](src/stockpulse/README.md) | The program itself, every file explained |
-| ☁️ [`deploy/`](deploy/README.md) | What is needed to run it on Google Cloud |
-| 🎯 [`evaluations/`](evaluations/README.md) | Practice sentences and AI test results |
-| 🧪 [`tests/`](tests/README.md) | 174 automatic checks |
-| ⚙️ [`config/`](config/README.md) | Settings template and the list of required packages |
+| <a href="docs/README.md"><img src="docs/assets/folder-docs.svg" alt="docs" width="140"></a> | <a href="src/stockpulse/README.md"><img src="docs/assets/folder-src.svg" alt="src" width="140"></a> | <a href="deploy/README.md"><img src="docs/assets/folder-deploy.svg" alt="deploy" width="140"></a> |
+| :-: | :-: | :-: |
+| **[`docs/`](docs/README.md)**<br>How it works, current status, methods, design decisions, history | **[`src/`](src/stockpulse/README.md)**<br>The program itself, every file explained | **[`deploy/`](deploy/README.md)**<br>What is needed to run it on Google Cloud |
+| <a href="evaluations/README.md"><img src="docs/assets/folder-evaluations.svg" alt="evaluations" width="140"></a> | <a href="tests/README.md"><img src="docs/assets/folder-tests.svg" alt="tests" width="140"></a> | <a href="config/README.md"><img src="docs/assets/folder-config.svg" alt="config" width="140"></a> |
+| **[`evaluations/`](evaluations/README.md)**<br>Practice sentences and AI test results | **[`tests/`](tests/README.md)**<br>174 automatic checks | **[`config/`](config/README.md)**<br>Settings template and the list of required packages |
 
 <a id="try-it"></a>
 

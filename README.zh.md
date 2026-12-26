@@ -28,18 +28,13 @@
 | 🚨 | 这反常吗？ | 反常，最近平常一天大约是 0 |
 | 🔎 | 为什么？ | 列出背后的帖子和话题 |
 
-```mermaid
-flowchart LR
-    A["💬 收集<br/>最多 5 条帖子"] --> B["🧹 检查<br/>去掉重复"]
-    B --> C["🧠 理解<br/>AI 判断情绪<br/>并找出话题"]
-    C --> D["📊 比较<br/>对照最近四周"]
-    D --> E["🖥️ 展示<br/>网页看板"]
-    D --> F["✉️ 通知我<br/>发送邮件"]
-```
+<img src="docs/assets/pipeline.zh.svg" alt="五个步骤：收集帖子、检查、AI 理解、和最近四周比较、用网页和邮件告诉我" width="100%">
 
 它**不会**预测股价、买卖股票，也不提供投资建议。
 
 ## 🚦 现在做到哪了
+
+<img src="docs/assets/progress.zh.svg" alt="五个里程碑：第 1 版和 1.1 版已上线，正确性更新的代码已完成但还没上线" width="100%">
 
 | | 部分 | 状态 |
 | :-: | --- | --- |
@@ -59,14 +54,11 @@ flowchart LR
 
 ## 🗂️ 仓库里有什么
 
-| 文件夹 | 内容 |
-| --- | --- |
-| 🧭 [`docs/`](docs/README.zh.md) | 工作原理、当前状态、分析方法、设计决定、历程 |
-| 💻 [`src/stockpulse/`](src/stockpulse/README.zh.md) | 程序本身，逐个文件说明 |
-| ☁️ [`deploy/`](deploy/README.zh.md) | 在 Google Cloud 上运行所需的文件 |
-| 🎯 [`evaluations/`](evaluations/README.zh.md) | 练习句和 AI 测试结果 |
-| 🧪 [`tests/`](tests/README.zh.md) | 174 项自动检查 |
-| ⚙️ [`config/`](config/README.zh.md) | 设置模板和所需软件包清单 |
+| <a href="docs/README.zh.md"><img src="docs/assets/folder-docs.svg" alt="docs" width="140"></a> | <a href="src/stockpulse/README.zh.md"><img src="docs/assets/folder-src.svg" alt="src" width="140"></a> | <a href="deploy/README.zh.md"><img src="docs/assets/folder-deploy.svg" alt="deploy" width="140"></a> |
+| :-: | :-: | :-: |
+| **[`docs/`](docs/README.zh.md)**<br>工作原理、当前状态、分析方法、设计决定、历程 | **[`src/`](src/stockpulse/README.zh.md)**<br>程序本身，逐个文件说明 | **[`deploy/`](deploy/README.zh.md)**<br>在 Google Cloud 上运行所需的文件 |
+| <a href="evaluations/README.zh.md"><img src="docs/assets/folder-evaluations.svg" alt="evaluations" width="140"></a> | <a href="tests/README.zh.md"><img src="docs/assets/folder-tests.svg" alt="tests" width="140"></a> | <a href="config/README.zh.md"><img src="docs/assets/folder-config.svg" alt="config" width="140"></a> |
+| **[`evaluations/`](evaluations/README.zh.md)**<br>练习句和 AI 测试结果 | **[`tests/`](tests/README.zh.md)**<br>174 项自动检查 | **[`config/`](config/README.zh.md)**<br>设置模板和所需软件包清单 |
 
 <a id="try-it"></a>
 
